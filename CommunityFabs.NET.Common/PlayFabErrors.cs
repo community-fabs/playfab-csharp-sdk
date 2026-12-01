@@ -615,6 +615,7 @@ public enum PlayFabErrorCode
     IPAddressNotFound = 1616,
     PSNNextGenNotConfiguredForTitle = 1617,
     InvalidNintendoIssuer = 1618,
+    NamespaceHasAutomation = 1619,
     MatchmakingEntityInvalid = 2001,
     MatchmakingPlayerAttributesInvalid = 2002,
     MatchmakingQueueNotFound = 2016,

@@ -106,13 +106,12 @@ public interface IPlayFabAdminApi {
     /// </summary>
     public Task<PlayFabResult<BlankResult>> AddVirtualCurrencyTypesAsync(AddVirtualCurrencyTypesRequest request, Dictionary<string, string>? extraHeaders);
     /// <summary>
-    /// Bans users by PlayFab ID with optional IP address for the provided game.
+    /// Bans users by PlayFab ID for the provided game.
     /// <example><br/>Example:<code>
     /// var response = await adminApi.BanUsersAsync({
     ///   "Bans": [
     ///     {
     ///       "PlayFabId": "1679AF5CD04BD838",
-    ///       "IPAddress": "192.168.1.1",
     ///       "Reason": "You cheated!",
     ///       "DurationInHours": 7
     ///     },
@@ -201,7 +200,7 @@ public interface IPlayFabAdminApi {
     /// </summary>
     public Task<PlayFabResult<CreateTaskResult>> CreateCloudScriptTaskAsync(CreateCloudScriptTaskRequest request, Dictionary<string, string>? extraHeaders);
     /// <summary>
-    /// Create a Insights Scheduled Scaling task, which can scale Insights Performance Units on a schedule
+    /// This API is retired and no longer creates Insights Scheduled Scaling tasks.
     /// <example><br/>Example:<code>
     /// var response = await adminApi.CreateInsightsScheduledScalingTaskAsync({
     ///   "Name": "EnableWeekdayPerformance",

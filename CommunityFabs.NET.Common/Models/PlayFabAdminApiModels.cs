@@ -442,7 +442,7 @@ public class BanInfo {
     /// </summary>
     public bool? IncludeMicrosoftFamily { get; set; }
     /// <summary>
-    /// The IP address on which the ban was applied. May affect multiple players.
+    /// Deprecated. The IP address stored on this legacy player ban. Use GetIPBansForTitle to read title-level IP bans.
     /// </summary>
     public string? IPAddress { get; set; }
     /// <summary>
@@ -495,7 +495,7 @@ public class BanRequest {
     /// </summary>
     public bool? IncludeMicrosoftFamily { get; set; }
     /// <summary>
-    /// IP address to be banned. May affect multiple players.
+    /// Deprecated. IP address to associate with this player ban. Use CreateIPBan to create a title-level IP ban.
     /// </summary>
     public string? IPAddress { get; set; }
     /// <summary>
@@ -513,8 +513,8 @@ public class BanRequest {
 }
 
 /// <summary>
-/// The existence of each user will not be verified. When banning by IP, multiple players may be affected, so use this
-/// feature with caution. Returns information about the new bans.
+/// The existence of each user will not be verified. Creating player-bound IP bans is deprecated; use CreateIPBan to create
+/// a title-level IP ban. Returns information about the new bans.
 /// </summary>
 public class BanUsersRequest : PlayFabRequestCommon {
     /// <summary>
@@ -1249,8 +1249,7 @@ public class CreateCloudScriptTaskRequest : PlayFabRequestCommon {
 }
 
 /// <summary>
-/// Task name is unique within a title. Using a task name that's already taken will cause a name conflict error. Too many
-/// create-task requests within a short time will cause a create conflict error.
+/// Insights scheduled scaling is no longer available.
 /// </summary>
 public class CreateInsightsScheduledScalingTaskRequest : PlayFabRequestCommon {
     /// <summary>
@@ -2985,6 +2984,7 @@ public enum GenericErrorCodes {
     IPAddressNotFound,
     PSNNextGenNotConfiguredForTitle,
     InvalidNintendoIssuer,
+    NamespaceHasAutomation,
     MatchmakingEntityInvalid,
     MatchmakingPlayerAttributesInvalid,
     MatchmakingQueueNotFound,
@@ -7192,7 +7192,8 @@ public class UpdateBanRequest {
     /// </summary>
     public bool? IncludeMicrosoftFamily { get; set; }
     /// <summary>
-    /// The updated IP address for the ban. Null for no change.
+    /// Deprecated. The updated IP address for an existing player-bound IP ban. Use UpdateIPBan to update a title-level IP ban.
+    /// Null for no change.
     /// </summary>
     public string? IPAddress { get; set; }
     /// <summary>
@@ -7210,8 +7211,9 @@ public class UpdateBanRequest {
 }
 
 /// <summary>
-/// For each ban, only updates the values that are set. Leave any value to null for no change. If a ban could not be found,
-/// the rest are still applied. Returns information about applied updates only.
+/// For each ban, only updates the values that are set. Leave any value null for no change. An IP address can only be
+/// changed on a legacy player ban that already has one; use UpdateIPBan for title-level IP bans. If a ban could not be
+/// found, the rest are still applied. Returns information about applied updates only.
 /// </summary>
 public class UpdateBansRequest : PlayFabRequestCommon {
     /// <summary>

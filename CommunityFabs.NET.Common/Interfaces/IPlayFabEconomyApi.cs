@@ -236,7 +236,7 @@ public interface IPlayFabEconomyApi {
     /// Transfer a list of inventory items. A maximum list of 50 operations can be performed by a single request. When the
     /// response code is 202, one or more operations did not complete within the timeframe of the request. You can identify the
     /// pending operations by looking for OperationStatus = 'InProgress'. You can check on the operation status at anytime
-    /// within 1 day of the request by passing the TransactionToken to the GetInventoryOperationStatus API.
+    /// within 1 day of the request by passing the OperationToken to the GetInventoryOperationStatus API.
     /// <example><br/>Example:<code>
     /// var response = await economyApi.ExecuteTransferOperationsAsync({
     ///   "Operations": [
@@ -368,7 +368,7 @@ public interface IPlayFabEconomyApi {
     public Task<PlayFabResult<GetInventoryItemsResponse>> GetInventoryItemsAsync(GetInventoryItemsRequest request, Dictionary<string, string>? extraHeaders);
     /// <summary>
     /// Get the status of an inventory operation using an OperationToken. You can check on the operation status at anytime
-    /// within 1 day of the request by passing the TransactionToken to the this API.
+    /// within 1 day of the request by passing the OperationToken to the this API.
     /// <example><br/>Example:<code>
     /// var response = await economyApi.GetInventoryOperationStatusAsync({
     ///   "OperationToken": "token"
@@ -753,7 +753,7 @@ public interface IPlayFabEconomyApi {
     /// Transfer inventory items. When transferring across collections, a 202 response indicates that the transfer did not
     /// complete within the timeframe of the request. You can identify the pending operations by looking for OperationStatus =
     /// 'InProgress'. You can check on the operation status at anytime within 1 day of the request by passing the
-    /// TransactionToken to the GetInventoryOperationStatus API. More information about item transfer scenarios can be found
+    /// OperationToken to the GetInventoryOperationStatus API. More information about item transfer scenarios can be found
     /// here:
     /// https://learn.microsoft.com/en-us/gaming/playfab/features/economy-v2/inventory/?tabs=inventory-game-manager#transfer-inv
     /// entory-items

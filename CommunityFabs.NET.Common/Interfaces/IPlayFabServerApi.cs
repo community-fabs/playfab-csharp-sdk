@@ -127,13 +127,12 @@ public interface IPlayFabServerApi {
     /// </summary>
     public Task<PlayFabResult<AwardSteamAchievementResult>> AwardSteamAchievementAsync(AwardSteamAchievementRequest request, Dictionary<string, string>? extraHeaders);
     /// <summary>
-    /// Bans users by PlayFab ID with optional IP address for the provided game.
+    /// Bans users by PlayFab ID for the provided game.
     /// <example><br/>Example:<code>
     /// var response = await serverApi.BanUsersAsync({
     ///   "Bans": [
     ///     {
     ///       "PlayFabId": "1679AF5CD04BD838",
-    ///       "IPAddress": "192.168.1.1",
     ///       "Reason": "You cheated!",
     ///       "DurationInHours": 7
     ///     },
@@ -1356,6 +1355,17 @@ public interface IPlayFabServerApi {
     /// <br/><see href="https://docs.microsoft.com/rest/api/playfab/server/authentication/loginwithiosdeviceid">Microsoft Documentation</see>
     /// </summary>
     public Task<PlayFabResult<ServerLoginResult>> LoginWithIOSDeviceIDAsync(LoginWithIOSDeviceIDRequest request, Dictionary<string, string>? extraHeaders);
+    /// <summary>
+    /// Signs in the user with a Nintendo service account token from a trusted server, returning a session identifier.
+    /// <example><br/>Example:<code>
+    /// var response = await serverApi.LoginWithNintendoServiceAccountAsync({
+    ///   "IdentityToken": "eyJraWQi...",
+    ///   "CreateAccount": false
+    /// });
+    /// </code></example>
+    /// <br/><see href="https://docs.microsoft.com/rest/api/playfab/server/authentication/loginwithnintendoserviceaccount">Microsoft Documentation</see>
+    /// </summary>
+    public Task<PlayFabResult<ServerLoginResult>> LoginWithNintendoServiceAccountAsync(LoginWithNintendoServiceAccountRequest request, Dictionary<string, string>? extraHeaders);
     /// <summary>
     /// Signs the user in using a PlayStation :tm: Network authentication code, returning a session identifier that can
     /// subsequently be used for API calls which require an authenticated user

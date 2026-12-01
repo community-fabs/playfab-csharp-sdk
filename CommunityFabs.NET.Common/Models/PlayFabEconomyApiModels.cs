@@ -1962,7 +1962,8 @@ public class InventoryItem {
     /// </summary>
     public object? DisplayProperties { get; set; }
     /// <summary>
-    /// Only used for subscriptions. The date of when the item will expire in UTC.
+    /// Only used for subscriptions. The effective expiration in UTC used for entitlement access. May include marketplace grace
+    /// time.
     /// </summary>
     public DateTime? ExpirationDate { get; set; }
     /// <summary>
@@ -2154,6 +2155,10 @@ public class PurchaseInventoryItemsOperation {
     /// </summary>
     public List<PurchasePriceAmount>? PriceAmounts { get; set; }
     /// <summary>
+    /// Details the overrides used in a purchase operation.
+    /// </summary>
+    public PurchaseOverridesInfo? PurchaseOverrides { get; set; }
+    /// <summary>
     /// The id of the Store to purchase the item from.
     /// </summary>
     public string? StoreId { get; set; }
@@ -2259,10 +2264,6 @@ public class PurchaseOverridesInfo {
     /// Details the overrides of item amounts granted in a purchase operation.
     /// </summary>
     public List<PurchaseOverride>? ItemsAmounts { get; set; }
-    /// <summary>
-    /// Details the payout information override used in a purchase operation.
-    /// </summary>
-    public PurchaseOverride? PayoutAmount { get; set; }
     /// <summary>
     /// Details the override of price amounts used in a purchase operation.
     /// </summary>
@@ -3227,6 +3228,26 @@ public class TransactionPurchaseDetails {
     /// The id of the item that was purchased.
     /// </summary>
     public string? ItemId { get; set; }
+    /// <summary>
+    /// The collection id the items were purchased by or null if it was the current collection.
+    /// </summary>
+    public string? PayingCollectionId { get; set; }
+    /// <summary>
+    /// The entity the items were purchased by or null if it was the current entity.
+    /// </summary>
+    public EntityKey? PayingEntity { get; set; }
+    /// <summary>
+    /// The id for the purchased shared across the paying and receiving entity.
+    /// </summary>
+    public string? PurchaseId { get; set; }
+    /// <summary>
+    /// The collection id the items were purchased for or null if it was the current collection.
+    /// </summary>
+    public string? ReceivingCollectionId { get; set; }
+    /// <summary>
+    /// The entity the items were purchased for or null if it was the current entity.
+    /// </summary>
+    public EntityKey? ReceivingEntity { get; set; }
     /// <summary>
     /// The friendly id of the Store the item was purchased from or null.
     /// </summary>
