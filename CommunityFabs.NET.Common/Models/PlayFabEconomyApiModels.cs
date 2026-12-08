@@ -1896,6 +1896,47 @@ public class GetViewsResponse : PlayFabResultCommon {
     public List<CatalogView>? Views { get; set; }
 }
 
+/// <summary>
+/// The request to get an Xsolla payment token for an item
+/// </summary>
+public class GetXsollaPaymentTokenRequest : PlayFabRequestCommon {
+    /// <summary>
+    /// The quantity of the item to purchase. (Default=1)
+    /// </summary>
+    public int? Amount { get; set; }
+    /// <summary>
+    /// The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.).
+    /// </summary>
+    public Dictionary<string, string>? CustomTags { get; set; }
+    /// <summary>
+    /// The entity to perform this action on.
+    /// </summary>
+    public EntityKey? Entity { get; set; }
+    /// <summary>
+    /// The item to purchase, identified by its AlternateId. The Type is the marketplace alternate id type and the Value is the
+    /// Xsolla SKU.
+    /// </summary>
+    public required InventoryItemReference Item { get; set; }
+    /// <summary>
+    /// The absolute http or https URL Xsolla redirects the player to after payment.
+    /// </summary>
+    public string? ReturnUrl { get; set; }
+}
+
+/// <summary>
+/// The response for getting an Xsolla payment token
+/// </summary>
+public class GetXsollaPaymentTokenResponse : PlayFabResultCommon {
+    /// <summary>
+    /// The Xsolla order ID. Pass it to RedeemXsollaInventoryItems after payment.
+    /// </summary>
+    public string? OrderId { get; set; }
+    /// <summary>
+    /// The Xsolla payment token used to open the Xsolla Pay Station. Pass it to RedeemXsollaInventoryItems after payment.
+    /// </summary>
+    public string? ProviderToken { get; set; }
+}
+
 public class GooglePlayProductPurchase {
     /// <summary>
     /// The Product ID (SKU) of the InApp product purchased from the Google Play store.
@@ -2670,6 +2711,59 @@ public class RedeemSteamInventoryItemsRequest : PlayFabRequestCommon {
 }
 
 public class RedeemSteamInventoryItemsResponse : PlayFabResultCommon {
+    /// <summary>
+    /// The list of failed redemptions from the external marketplace.
+    /// </summary>
+    public List<RedemptionFailure>? Failed { get; set; }
+    /// <summary>
+    /// The list of successful redemptions from the external marketplace.
+    /// </summary>
+    public List<RedemptionSuccess>? Succeeded { get; set; }
+    /// <summary>
+    /// The Transaction IDs associated with the inventory modifications
+    /// </summary>
+    public List<string>? TransactionIds { get; set; }
+}
+
+/// <summary>
+/// The request for a redeem Xsolla inventory items
+/// </summary>
+public class RedeemXsollaInventoryItemsRequest : PlayFabRequestCommon {
+    /// <summary>
+    /// The id of the entity's collection to perform this action on. (Default="default")
+    /// </summary>
+    public string? CollectionId { get; set; }
+    /// <summary>
+    /// The country code of the real money transaction.
+    /// </summary>
+    public CountryCode? CountryCode { get; set; }
+    /// <summary>
+    /// The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.).
+    /// </summary>
+    public Dictionary<string, string>? CustomTags { get; set; }
+    /// <summary>
+    /// The entity to perform this action on.
+    /// </summary>
+    public EntityKey? Entity { get; set; }
+    /// <summary>
+    /// The inventory items to redeem. These items are required to have an alternate id that corresponds to the marketplace to
+    /// redeem from.
+    /// </summary>
+    public List<InventoryItemReference>? Items { get; set; }
+    /// <summary>
+    /// The Xsolla order ID returned by GetXsollaPaymentToken.
+    /// </summary>
+    public required string OrderId { get; set; }
+    /// <summary>
+    /// The Xsolla payment token returned by GetXsollaPaymentToken.
+    /// </summary>
+    public required string XsollaToken { get; set; }
+}
+
+/// <summary>
+/// The response for a redeem Xsolla inventory items
+/// </summary>
+public class RedeemXsollaInventoryItemsResponse : PlayFabResultCommon {
     /// <summary>
     /// The list of failed redemptions from the external marketplace.
     /// </summary>

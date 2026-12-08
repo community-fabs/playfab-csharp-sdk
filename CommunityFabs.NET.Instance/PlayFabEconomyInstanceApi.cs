@@ -698,6 +698,25 @@ public class PlayFabEconomyInstanceApi(PlayFabApiSettings? apiSettings = null, P
     }
 
     /// <inheritdoc />
+    public async Task<PlayFabResult<GetXsollaPaymentTokenResponse>> GetXsollaPaymentTokenAsync(GetXsollaPaymentTokenRequest? request, Dictionary<string, string>? extraHeaders = null) {
+        var requestContext = request?.AuthenticationContext ?? authContext;
+        var requestSettings = apiSettings ?? PlayFabSettings.staticSettings;
+
+        if (requestContext?.EntityToken == null) throw new PlayFabException(PlayFabExceptionCode.EntityTokenNotSet, "Must call Client Login or GetEntityToken before calling this method");
+
+        var httpResult = await PlayFabHttp.Post("/Inventory/GetXsollaPaymentToken", request, "X-EntityToken", requestContext.EntityToken, extraHeaders, requestSettings, httpClient);
+        if (httpResult is PlayFabError error)
+        {
+            return new PlayFabResult<GetXsollaPaymentTokenResponse> { Error = error };
+        }
+
+        var resultData = JsonSerializer.Deserialize<PlayFabJsonSuccess<GetXsollaPaymentTokenResponse>>((string)httpResult);
+        var result = resultData!.data;
+
+        return new PlayFabResult<GetXsollaPaymentTokenResponse> { Result = result };
+    }
+
+    /// <inheritdoc />
     public async Task<PlayFabResult<ListVersionedCatalogsResponse>> ListVersionedCatalogsAsync(ListVersionedCatalogsRequest? request, Dictionary<string, string>? extraHeaders = null) {
         var requestContext = request?.AuthenticationContext ?? authContext;
         var requestSettings = apiSettings ?? PlayFabSettings.staticSettings;
@@ -885,6 +904,25 @@ public class PlayFabEconomyInstanceApi(PlayFabApiSettings? apiSettings = null, P
         var result = resultData!.data;
 
         return new PlayFabResult<RedeemSteamInventoryItemsResponse> { Result = result };
+    }
+
+    /// <inheritdoc />
+    public async Task<PlayFabResult<RedeemXsollaInventoryItemsResponse>> RedeemXsollaInventoryItemsAsync(RedeemXsollaInventoryItemsRequest? request, Dictionary<string, string>? extraHeaders = null) {
+        var requestContext = request?.AuthenticationContext ?? authContext;
+        var requestSettings = apiSettings ?? PlayFabSettings.staticSettings;
+
+        if (requestContext?.EntityToken == null) throw new PlayFabException(PlayFabExceptionCode.EntityTokenNotSet, "Must call Client Login or GetEntityToken before calling this method");
+
+        var httpResult = await PlayFabHttp.Post("/Inventory/RedeemXsollaInventoryItems", request, "X-EntityToken", requestContext.EntityToken, extraHeaders, requestSettings, httpClient);
+        if (httpResult is PlayFabError error)
+        {
+            return new PlayFabResult<RedeemXsollaInventoryItemsResponse> { Error = error };
+        }
+
+        var resultData = JsonSerializer.Deserialize<PlayFabJsonSuccess<RedeemXsollaInventoryItemsResponse>>((string)httpResult);
+        var result = resultData!.data;
+
+        return new PlayFabResult<RedeemXsollaInventoryItemsResponse> { Result = result };
     }
 
     /// <inheritdoc />

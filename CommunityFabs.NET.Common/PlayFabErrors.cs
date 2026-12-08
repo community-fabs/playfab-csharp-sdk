@@ -936,6 +936,8 @@ public enum PlayFabErrorCode
     GameSaveAlreadyAutoRolledBack = 20333,
     GameSaveManifestNotEligibleForRestore = 20334,
     GameSaveManifestArchived = 20335,
+    GameSaveFileNotInManifest = 20336,
+    GameSaveMultipleWorkspacesCannotBeDisabled = 20337,
     StateShareForbidden = 21000,
     StateShareTitleNotInFlight = 21001,
     StateShareStateNotFound = 21002,

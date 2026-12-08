@@ -2385,6 +2385,8 @@ public enum GenericErrorCodes {
     GameSaveAlreadyAutoRolledBack,
     GameSaveManifestNotEligibleForRestore,
     GameSaveManifestArchived,
+    GameSaveFileNotInManifest,
+    GameSaveMultipleWorkspacesCannotBeDisabled,
     StateShareForbidden,
     StateShareTitleNotInFlight,
     StateShareStateNotFound,

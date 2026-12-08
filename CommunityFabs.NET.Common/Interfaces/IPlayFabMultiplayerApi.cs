@@ -107,8 +107,8 @@ public interface IPlayFabMultiplayerApi {
     ///     "Deaths"
     ///   ],
     ///   "InitialSettingsModelId": "73a2506e-9fd3-4d84-8dd7-570c8e9e02cf",
-    ///   "MatchResultStartTimeUtc": "2026-11-19T02:31:33.299Z",
-    ///   "MatchResultEndTimeUtc": "2026-11-19T03:01:33.299Z",
+    ///   "MatchResultStartTimeUtc": "2026-12-04T13:32:05.686Z",
+    ///   "MatchResultEndTimeUtc": "2026-12-04T14:02:05.686Z",
     ///   "MaxIterations": 100,
     ///   "AnomalousMatchResultIgnoreThreshold": -20.0
     /// });
@@ -2131,8 +2131,8 @@ public interface IPlayFabMultiplayerApi {
     ///         "Rank": 1
     ///       }
     ///     ],
-    ///     "StartDateTimeUtc": "2026-11-19T02:31:33.289Z",
-    ///     "EndDateTimeUtc": "2026-11-19T03:01:33.289Z"
+    ///     "StartDateTimeUtc": "2026-12-04T13:32:05.674Z",
+    ///     "EndDateTimeUtc": "2026-12-04T14:02:05.674Z"
     ///   }
     /// });
     /// </code></example>

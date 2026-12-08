@@ -515,6 +515,23 @@ public interface IPlayFabEconomyApi {
     /// </summary>
     public Task<PlayFabResult<GetViewsResponse>> GetViewsAsync(GetViewsRequest request, Dictionary<string, string>? extraHeaders);
     /// <summary>
+    /// Get an Xsolla payment token for an item.
+    /// <example><br/>Example:<code>
+    /// var response = await economyApi.GetXsollaPaymentTokenAsync({
+    ///   "Item": {
+    ///     "AlternateId": {
+    ///       "Type": "Xsolla",
+    ///       "Value": "gold_pack_100"
+    ///     }
+    ///   },
+    ///   "Amount": 1,
+    ///   "ReturnUrl": "https://example.com/return"
+    /// });
+    /// </code></example>
+    /// <br/><see href="https://docs.microsoft.com/rest/api/playfab/inventory/inventory/getxsollapaymenttoken">Microsoft Documentation</see>
+    /// </summary>
+    public Task<PlayFabResult<GetXsollaPaymentTokenResponse>> GetXsollaPaymentTokenAsync(GetXsollaPaymentTokenRequest request, Dictionary<string, string>? extraHeaders);
+    /// <summary>
     /// List versioned catalogs.
     /// <example><br/>Example:<code>
     /// var response = await economyApi.ListVersionedCatalogsAsync({});
@@ -630,6 +647,17 @@ public interface IPlayFabEconomyApi {
     /// <br/><see href="https://docs.microsoft.com/rest/api/playfab/inventory/inventory/redeemsteaminventoryitems">Microsoft Documentation</see>
     /// </summary>
     public Task<PlayFabResult<RedeemSteamInventoryItemsResponse>> RedeemSteamInventoryItemsAsync(RedeemSteamInventoryItemsRequest request, Dictionary<string, string>? extraHeaders);
+    /// <summary>
+    /// Redeem items.
+    /// <example><br/>Example:<code>
+    /// var response = await economyApi.RedeemXsollaInventoryItemsAsync({
+    ///   "OrderId": "123456789",
+    ///   "XsollaToken": "token"
+    /// });
+    /// </code></example>
+    /// <br/><see href="https://docs.microsoft.com/rest/api/playfab/inventory/inventory/redeemxsollainventoryitems">Microsoft Documentation</see>
+    /// </summary>
+    public Task<PlayFabResult<RedeemXsollaInventoryItemsResponse>> RedeemXsollaInventoryItemsAsync(RedeemXsollaInventoryItemsRequest request, Dictionary<string, string>? extraHeaders);
     /// <summary>
     /// Submit a report for an item, indicating in what way the item is inappropriate.
     /// <example><br/>Example:<code>
