@@ -1,4 +1,5 @@
 ﻿using CommunityFabs.NET.Common.Models;
+using System.Linq;
 using System.Text;
 
 namespace CommunityFabs.NET.Common;
@@ -22,13 +23,13 @@ public class PlayFabSettings
         if (!baseUrl.StartsWith("http"))
         {
             sb.Append("https://");
-            if (!string.IsNullOrEmpty(apiSettings?.TitleId))
+            if (!string.IsNullOrEmpty(apiSettings.TitleId))
             {
                 sb.Append(apiSettings.TitleId).Append('.');
             }
-            if (!string.IsNullOrEmpty(apiSettings?.VerticalName))
+            if (!string.IsNullOrEmpty(apiSettings.VerticalName))
             {
-                sb.Append(apiSettings?.VerticalName).Append('.');
+                sb.Append(apiSettings.VerticalName).Append('.');
             }
         }
 
