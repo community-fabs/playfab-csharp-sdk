@@ -29,7 +29,7 @@
 
 	<!-- Use PackageReference in Release -->
 	<ItemGroup Condition="'$(Configuration)' == 'Release'">
-		<PackageReference Include="CommunityFabs.NET.Common" Version="*" />
+		<PackageReference Include="CommunityFabs.NET.Common" Version="$(SdkVersion)" />
 	</ItemGroup>
 
   <ItemGroup>
