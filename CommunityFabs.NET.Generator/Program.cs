@@ -8,6 +8,7 @@ var instanceOutPath = Path.Combine(arguments.OutputDirectory, "CommunityFabs.NET
 
 var sharedStaticPath = Path.Combine(arguments.OutputDirectory, "CommunityFabs.NET.Generator.Templates", "Static", "Shared");
 var commonStaticPath = Path.Combine(arguments.OutputDirectory, "CommunityFabs.NET.Generator.Templates", "Static", "Common");
+var instanceStaticPath = Path.Combine(arguments.OutputDirectory, "CommunityFabs.NET.Generator.Templates", "Static", "Instance");
 
 Utils.RecursiveDelete(instanceOutPath, "*.cs");
 Utils.RecursiveDelete(commonOutPath, "*.cs");
@@ -15,6 +16,7 @@ Utils.RecursiveDelete(commonOutPath, "*.cs");
 Utils.RecursiveCopy(sharedStaticPath, commonOutPath);
 Utils.RecursiveCopy(sharedStaticPath, instanceOutPath);
 Utils.RecursiveCopy(commonStaticPath, commonOutPath);
+Utils.RecursiveCopy(instanceStaticPath, instanceOutPath);
 
 var toc = await ApiDetails.GetTableOfContents();
 var sdkNotesRef = toc.Documents!.Where(docRef => docRef.Format?.Equals("SdkManualNotes") ?? false).Single();

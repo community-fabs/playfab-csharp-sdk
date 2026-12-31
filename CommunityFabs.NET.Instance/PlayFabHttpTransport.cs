@@ -1,8 +1,9 @@
-﻿using System.Net.Http.Headers;
+﻿using CommunityFabs.NET.Common;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 
-namespace CommunityFabs.NET.Common.Http;
+namespace CommunityFabs.NET.Instance;
 
 // TODO: (possibly) throw exceptions for errors instead of returning multiple types
 internal static class PlayFabHttpTransport

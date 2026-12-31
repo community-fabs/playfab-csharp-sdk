@@ -1,5 +1,3 @@
-using CommunityFabs.NET.Common.Http;
-
 namespace CommunityFabs.NET.Common.Models.Multiplayer;
 
 public enum AccessPolicy {

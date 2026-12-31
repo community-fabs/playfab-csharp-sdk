@@ -1,4 +1,3 @@
-using CommunityFabs.NET.Common.Http;
 using System.Text;
 
 namespace CommunityFabs.NET.Common;

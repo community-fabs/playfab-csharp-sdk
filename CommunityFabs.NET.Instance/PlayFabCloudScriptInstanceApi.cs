@@ -1,5 +1,4 @@
 using CommunityFabs.NET.Common;
-using CommunityFabs.NET.Common.Http;
 using CommunityFabs.NET.Common.Interfaces;
 using CommunityFabs.NET.Common.Models;
 using CommunityFabs.NET.Common.Models.CloudScript;

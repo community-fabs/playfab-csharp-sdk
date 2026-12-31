@@ -1,50 +1,8 @@
-﻿using CommunityFabs.NET.Common.Models;
+using CommunityFabs.NET.Common;
 
-namespace CommunityFabs.NET.Common.Http;
+namespace CommunityFabs.NET.Instance;
 
-/// <summary>
-/// This is a base-class for all Api-request objects.
-/// It is currently unfinished, but we will add result-specific properties,
-///   and add template where-conditions to make some code easier to follow
-/// </summary>
-public class PlayFabRequestCommon
-{
-    public PlayFabAuthenticationContext AuthenticationContext;
-}
-
-/// <summary>
-/// This is a base-class for all Api-result objects.
-/// It is currently unfinished, but we will add result-specific properties,
-///   and add template where-conditions to make some code easier to follow
-/// </summary>
-public class PlayFabResultCommon
-{
-}
-
-public class PlayFabLoginResultCommon : PlayFabResultCommon
-{
-    public PlayFabAuthenticationContext AuthenticationContext;
-}
-
-public class PlayFabJsonError
-{
-    public required int code { get; set; }
-    public string? status { get; set; }
-    public string? error { get; set; }
-    public int? errorCode { get; set; }
-    public string? errorMessage { get; set; }
-    public Dictionary<string, string[]>? errorDetails { get; set; }
-    public uint? retryAfterSeconds { get; set; } = null;
-}
-
-public class PlayFabJsonSuccess<TResult> where TResult : PlayFabResultCommon
-{
-    public int code { get; set; }
-    public string status { get; set; }
-    public TResult data { get; set; }
-}
-
-public static class PlayFabHttp
+internal static class PlayFabHttp
 {
     public static async Task<object> Post(string urlPath, PlayFabRequestCommon? request, string authType, string authKey, Dictionary<string, string>? extraHeaders = null, PlayFabApiSettings? instanceSettings = null, HttpClient? customClient = null)
     {
