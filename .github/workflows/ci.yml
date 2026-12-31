@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v7
+
+      - name: 🛠 Setup .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.x
+
+      # Debug, not Release: in Release the shipped packages resolve
+      # CommunityFabs.NET.Common from a NuGet feed, which is why the publish
+      # workflow builds a local nupkgs feed first. Debug resolves it through
+      # ProjectReference, so a compile check stays independent of whether
+      # $(SdkVersion) has been published yet.
+      - name: 🏗 Build CommunityFabs.NET.Common, Instance and Functions
+        run: dotnet build CommunityFabs.NET.sln -c Debug
+
+      # Not in the shipped solution, so nothing else compiles it. This is what
+      # catches a misconfigured file under Static/: the templates project has to
+      # exclude those from its own compilation, and a stale exclusion list shows
+      # up here as compile errors rather than as a failed regeneration days later.
+      - name: 🏗 Build CommunityFabs.NET.Generator and Templates
+        run: dotnet build CommunityFabs.NET.Generator.sln -c Debug
