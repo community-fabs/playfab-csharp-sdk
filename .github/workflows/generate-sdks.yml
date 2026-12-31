@@ -31,7 +31,7 @@ jobs:
       - name: 🛠 Setup .NET SDK
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 8.x
+          dotnet-version: 10.x
 
       - name: 🚀 Run SDK Generator
         run: dotnet run --project ./CommunityFabs.NET.Generator/CommunityFabs.NET.Generator.csproj --out=. --offset=${BUILD_OFFSET}
