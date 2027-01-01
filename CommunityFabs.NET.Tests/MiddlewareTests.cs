@@ -25,8 +25,7 @@ public class MiddlewareTests
 
         await client.BuildClient<PlayFabLocalizationApi>().GetLanguageListAsync();
 
-        // Registered order is onion order: the first stage added is the outermost, which
-        // is how the JavaScript SDK reads too.
+        // Registered order is onion order: the first stage added is the outermost.
         Assert.Equal("[first enter][second enter][second exit][first exit]", log.ToString());
     }
 

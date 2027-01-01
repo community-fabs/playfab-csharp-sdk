@@ -70,9 +70,8 @@ public class PlayFabApiException : Exception
     }
 
     /// <summary>
-    /// Bridges back to the error type the <c>CommunityFabs.NET.Instance</c> package
-    /// returns, so shared logging and error-mapping code keeps working while a title
-    /// migrates from one package to the other.
+    /// Converts this exception to <see cref="PlayFabError"/>, the shape the result-wrapper
+    /// API returns, so error-mapping and logging code can serve either style.
     /// </summary>
     public PlayFabError ToPlayFabError()
     {

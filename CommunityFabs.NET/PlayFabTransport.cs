@@ -9,8 +9,7 @@ namespace CommunityFabs.NET;
 /// Sends the request and turns the response into either a result or an exception.
 /// </summary>
 /// <remarks>
-/// Two things differ from the transport in <c>CommunityFabs.NET.Instance</c>, both
-/// deliberate. Credentials go on the request message rather than the content headers,
+/// Two details are deliberate. Credentials go on the request message rather than the content headers,
 /// which is where HTTP puts them and where PlayFab also accepts them. And the payload
 /// is read as a <see cref="JsonDocument"/> so the result model can be deserialized by
 /// <see cref="Type"/> without instantiating a generic envelope per call — the pipeline

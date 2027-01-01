@@ -9,9 +9,8 @@ using CommunityFabs.NET.Tests.Mocks;
 namespace CommunityFabs.NET.Tests;
 
 /// <summary>
-/// Which credential goes on which call. The same ground <c>core.test.ts</c> covers in the
-/// JavaScript SDK, where <c>getAuthInfo</c> returns the header name and value; here the
-/// equivalent question is what arrives on the wire.
+/// Which credential goes on which call, answered by what arrives on the wire rather than
+/// by what the client claims about itself.
 /// </summary>
 public class CoreTests
 {

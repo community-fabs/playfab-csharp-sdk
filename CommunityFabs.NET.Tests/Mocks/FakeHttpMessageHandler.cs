@@ -4,8 +4,8 @@ using System.Text;
 namespace CommunityFabs.NET.Tests.Mocks;
 
 /// <summary>
-/// Stands in for PlayFab at the HTTP boundary, the way <c>tests/mocks/core.ts</c> does
-/// in the JavaScript SDK. Everything the client does that is worth asserting — the URL,
+/// Stands in for PlayFab at the HTTP boundary. Everything the client does that is worth
+/// asserting — the URL,
 /// the headers, the body — is observable on the request it emits, and everything it does
 /// with a response is driven by what this hands back.
 /// </summary>

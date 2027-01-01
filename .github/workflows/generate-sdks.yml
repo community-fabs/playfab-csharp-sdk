@@ -62,8 +62,7 @@ jobs:
         run: |
           dotnet pack ./CommunityFabs.NET.Common/CommunityFabs.NET.Common.csproj -c Release -o ./nupkgs
 
-      # Same gate the sibling JavaScript SDK applies: regenerated code has to keep
-      # passing the tests before it is worth committing.
+      # Regenerated code has to keep passing the tests before it is worth committing.
       - name: 🧪 Test CommunityFabs.NET
         if: steps.check_changes.outputs.changes == 'true'
         run: dotnet test CommunityFabs.NET.Tests/CommunityFabs.NET.Tests.csproj -c Debug

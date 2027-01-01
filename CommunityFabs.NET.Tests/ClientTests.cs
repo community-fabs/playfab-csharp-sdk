@@ -6,8 +6,8 @@ using CommunityFabs.NET.Tests.Mocks;
 namespace CommunityFabs.NET.Tests;
 
 /// <summary>
-/// The login flow, where credentials become useful. The same ground <c>client.test.ts</c>
-/// covers in the JavaScript SDK: log in, then assert the identity was stored.
+/// The login flow, where credentials become useful: log in, then assert the identity was
+/// stored on the context every area shares.
 /// </summary>
 public class ClientTests
 {

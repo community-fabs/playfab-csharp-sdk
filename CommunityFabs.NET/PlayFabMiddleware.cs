@@ -15,8 +15,8 @@ public delegate Task<PlayFabResponse> PlayFabNextHandler(PlayFabRequestContext c
 /// by handing <see cref="PlayFabApiClient.WithHttpClient"/> an <see cref="HttpClient"/>.
 /// </summary>
 /// <remarks>
-/// Middleware is onion-ordered and outermost-first, exactly like the middleware in the
-/// CommunityFabs JavaScript SDK, so the two read the same way. The built-in credential
+/// Middleware is onion-ordered and outermost-first, so the first stage added is the first
+/// a call enters and the last one it leaves. The built-in credential
 /// and version-header steps are installed innermost: a retry step placed outside them
 /// re-applies the credential on each attempt, which is what makes a session-ticket
 /// refresh mid-retry work. Because a stage can read <see cref="PlayFabRequestContext.Headers"/>

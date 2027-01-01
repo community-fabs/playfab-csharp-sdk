@@ -3,9 +3,8 @@ using CommunityFabs.NET.Tests.Mocks;
 namespace CommunityFabs.NET.Tests;
 
 /// <summary>
-/// <c>GetEntityToken</c> adds an entity identity to whatever the caller already has. The
-/// same ground <c>authentication.test.ts</c> covers in the JavaScript SDK, plus the part it
-/// does not: the identity that was already there.
+/// <c>GetEntityToken</c> adds an entity identity to whatever the caller already has, so
+/// these tests pin the identity that was already there as well as the one added.
 /// </summary>
 public class AuthenticationTests
 {

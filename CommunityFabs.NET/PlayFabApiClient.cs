@@ -85,8 +85,7 @@ public sealed class PlayFabApiClient
     }
 
     /// <summary>
-    /// Adds a stage around every call. The first added is the outermost, matching the
-    /// JavaScript SDK.
+    /// Adds a stage around every call. The first added is the outermost.
     /// </summary>
     public PlayFabApiClient WithMiddleware(IPlayFabMiddleware middleware)
     {

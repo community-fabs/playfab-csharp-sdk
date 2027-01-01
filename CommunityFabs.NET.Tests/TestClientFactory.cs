@@ -4,9 +4,8 @@ namespace CommunityFabs.NET.Tests;
 
 /// <summary>
 /// Builds a client aimed at a fake transport, so a test states only what differs from the
-/// ordinary case. The analogue of <c>createMockPlayfabClient</c> in the JavaScript SDK,
-/// with real objects instead of mocks: nothing here needs stubbing, because every
-/// interesting behaviour is observable on the wire.
+/// ordinary case. Real objects rather than mocks: nothing here needs stubbing, because
+/// every interesting behaviour is observable on the wire.
 /// </summary>
 internal static class TestClientFactory
 {
