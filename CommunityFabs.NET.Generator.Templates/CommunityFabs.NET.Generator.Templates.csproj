@@ -8,16 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Static files are copied verbatim into the generated projects; never compile them here. -->
-    <Compile Remove="Static/**/*.cs" />
-    <None Include="Static/**/*.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="Static\Shared\README.md" />
-  </ItemGroup>
-
-  <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
