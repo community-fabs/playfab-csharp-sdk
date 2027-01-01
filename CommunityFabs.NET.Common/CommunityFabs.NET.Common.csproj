@@ -24,4 +24,11 @@
 	<!-- One LICENSE for the whole repository, packed into every package. -->
 	<None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" PackagePath="\" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- netstandard2.0 lacks these compiler-required attributes. The file sits at the
+         repository root because every netstandard2.0 target needs it, and each one
+         links the same copy rather than keeping its own. -->
+    <Compile Include="$(MSBuildThisFileDirectory)../Internal/Polyfills.cs" Link="Polyfills.cs" />
+  </ItemGroup>
 </Project>
