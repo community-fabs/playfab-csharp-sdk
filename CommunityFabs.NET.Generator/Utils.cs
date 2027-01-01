@@ -20,31 +20,22 @@ public static class Utils
         return dir.FullName;
     }
 
+    /// <summary>
+    /// Deletes every file matching <paramref name="searchPattern"/> under <paramref name="path"/>,
+    /// recursively. Only ever called on a directory the generator owns outright, so the wipe is
+    /// safe by containment rather than by convention.
+    /// </summary>
     public static void RecursiveDelete(string path, string searchPattern)
     {
-        var csFiles = Directory.GetFiles(path, searchPattern, SearchOption.AllDirectories);
+        // Nothing to clean on the first run, and a missing directory is not an error.
+        if (!Directory.Exists(path))
+        {
+            return;
+        }
 
-        // Recursively delete all .cs files in outPath
-        foreach (var file in csFiles)
+        foreach (var file in Directory.GetFiles(path, searchPattern, SearchOption.AllDirectories))
         {
             File.Delete(file);
-        }
-    }
-
-    public static void RecursiveCopy(string source, string target)
-    {
-        if (!Directory.Exists(source))
-        {
-            throw new Exception($"Source directory '{source}' does not exist.");
-        }
-
-        var sourceFiles = Directory.GetFiles(source, "*.*", SearchOption.AllDirectories);
-        foreach (var file in sourceFiles)
-        {
-            var relativePath = Path.GetRelativePath(source, file);
-            var destinationPath = Path.Combine(target, relativePath);
-            Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
-            File.Copy(file, destinationPath, true);
         }
     }
 
@@ -58,6 +49,11 @@ public static class Utils
         {
             throw new ArgumentException("Template path cannot be null or empty.", nameof(templatePath));
         }
+
+        // Rendered output can land in a subdirectory that an earlier wipe just emptied,
+        // or that does not exist yet on a fresh clone.
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(filePath))!);
+
         var renderedContent = await RazorTemplateEngine.RenderAsync(templatePath, model);
         await File.WriteAllTextAsync(filePath, renderedContent.Replace("\r\n", "\n"));
     }

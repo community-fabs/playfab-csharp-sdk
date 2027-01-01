@@ -6,17 +6,13 @@ var arguments = CommandArguments.Parse(args);
 var commonOutPath = Path.Combine(arguments.OutputDirectory, "CommunityFabs.NET.Common");
 var instanceOutPath = Path.Combine(arguments.OutputDirectory, "CommunityFabs.NET.Instance");
 
-var sharedStaticPath = Path.Combine(arguments.OutputDirectory, "CommunityFabs.NET.Generator.Templates", "Static", "Shared");
-var commonStaticPath = Path.Combine(arguments.OutputDirectory, "CommunityFabs.NET.Generator.Templates", "Static", "Common");
-var instanceStaticPath = Path.Combine(arguments.OutputDirectory, "CommunityFabs.NET.Generator.Templates", "Static", "Instance");
+// Everything the generator owns lives under Generated/, so the wipe can stay
+// blanket without any risk of reaching hand-authored files.
+var commonGeneratedPath = Path.Combine(commonOutPath, "Generated");
+var instanceGeneratedPath = Path.Combine(instanceOutPath, "Generated");
 
-Utils.RecursiveDelete(instanceOutPath, "*.cs");
-Utils.RecursiveDelete(commonOutPath, "*.cs");
-
-Utils.RecursiveCopy(sharedStaticPath, commonOutPath);
-Utils.RecursiveCopy(sharedStaticPath, instanceOutPath);
-Utils.RecursiveCopy(commonStaticPath, commonOutPath);
-Utils.RecursiveCopy(instanceStaticPath, instanceOutPath);
+Utils.RecursiveDelete(commonGeneratedPath, "*.cs");
+Utils.RecursiveDelete(instanceGeneratedPath, "*.cs");
 
 var toc = await ApiDetails.GetTableOfContents();
 var sdkNotesRef = toc.Documents!.Where(docRef => docRef.Format?.Equals("SdkManualNotes") ?? false).Single();
@@ -33,17 +29,17 @@ foreach (var apiDoc in apiData)
 {
     Console.WriteLine("Processing PlayFab{0}Api with {1} methods and {2} data types", apiDoc.Name, apiDoc.Calls!.Count, apiDoc.Datatypes!.Count);
 
-    var modelFilePath = Path.Combine(commonOutPath, "Models", $"PlayFab{apiDoc.Name}ApiModels.cs");
+    var modelFilePath = Path.Combine(commonGeneratedPath, "Models", $"PlayFab{apiDoc.Name}ApiModels.cs");
     await Utils.RenderToFile(modelFilePath, "/Views/Models/ApiModel.cshtml", apiDoc);
 
-    var interfaceFilePath = Path.Combine(commonOutPath, "Interfaces", $"IPlayFab{apiDoc.Name}Api.cs");
+    var interfaceFilePath = Path.Combine(commonGeneratedPath, "Interfaces", $"IPlayFab{apiDoc.Name}Api.cs");
     await Utils.RenderToFile(interfaceFilePath, "/Views/Interface.cshtml", apiDoc);
 
-    var instanceFilePath = Path.Combine(instanceOutPath, $"PlayFab{apiDoc.Name}InstanceApi.cs");
+    var instanceFilePath = Path.Combine(instanceGeneratedPath, $"PlayFab{apiDoc.Name}InstanceApi.cs");
     await Utils.RenderToFile(instanceFilePath, "/Views/InstanceApi.cshtml", apiDoc);
 }
 
-var errorsFilePath = Path.Combine(commonOutPath, "PlayFabErrors.cs");
+var errorsFilePath = Path.Combine(commonGeneratedPath, "PlayFabErrors.cs");
 await Utils.RenderToFile(errorsFilePath, "/Views/PlayFabErrors.cshtml", apiData.First());
 
 var sdkConstants = new SdkConstants()
@@ -52,7 +48,7 @@ var sdkConstants = new SdkConstants()
     SdkVersion = sdkNotes.SdkVersion!["csharp"],
     BuildOffset = arguments.BuildOffset
 };
-var constantsFilePath = Path.Combine(commonOutPath, "Constants.cs");
+var constantsFilePath = Path.Combine(commonGeneratedPath, "Constants.cs");
 await Utils.RenderToFile(constantsFilePath, "/Views/Constants.cshtml", sdkConstants);
 
 var buildPropsFilePath = Path.Combine(arguments.OutputDirectory, "Directory.Build.props");
