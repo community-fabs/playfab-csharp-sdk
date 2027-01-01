@@ -19,10 +19,11 @@
 
 	<!-- The client is versioned on its own schedule, not PlayFab's. $(ClientSdkVersion) comes
 	     from Directory.Build.props, where the generator bumps the patch digit whenever the
-	     upstream API definitions change. The PlayFab revision it implements rides along as
-	     build metadata, so any release can be traced back to the docs behind it. -->
+	     upstream API definitions change. The PlayFab build number it was generated from rides
+	     along as build metadata, spelled exactly as the X-PlayFabSDK header spells it, so any
+	     release can be traced back to the docs behind it. -->
 	<PackageVersion>$(ClientSdkVersion)</PackageVersion>
-	<InformationalVersion>$(ClientSdkVersion)+playfab-$(SdkVersion)</InformationalVersion>
+	<InformationalVersion>$(ClientSdkVersion)+playfab-$(PlayFabBuildNumber)</InformationalVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">

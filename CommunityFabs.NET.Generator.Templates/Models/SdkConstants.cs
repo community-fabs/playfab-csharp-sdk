@@ -16,10 +16,11 @@ public class SdkConstants
     public required string ClientVersion { get; set; }
 
     /// <summary>
-    /// Fingerprint of the upstream API definitions this run consumed. Stored so the next run
+    /// Fingerprint of the upstream API definitions this run consumed. Recorded so the next run
     /// can tell an upstream change from a re-run, and therefore whether the patch digit moved.
     /// </summary>
-    public required string ApiRevision { get; set; }
+    public required string ApiFingerprint { get; set; }
+
     public string PublishVersion {
         get
         {
@@ -27,6 +28,20 @@ public class SdkConstants
             int patchVersion = versionSegments.Length > 2 ? int.Parse(versionSegments[2]) : 0;
             patchVersion += BuildOffset;
             return $"{versionSegments[0]}.{versionSegments[1]}.{patchVersion}";
+        }
+    }
+
+    /// <summary>
+    /// The third segment of PlayFab's version. That segment is their build number, and it is the
+    /// only part of the string that identifies the API definitions this SDK was generated from:
+    /// the leading "1.233" is nothing but their SDK's major and minor.
+    /// </summary>
+    public string PlayFabBuildNumber
+    {
+        get
+        {
+            var versionSegments = SdkVersion.Split('.');
+            return versionSegments.Length > 2 ? versionSegments[2] : SdkVersion;
         }
     }
 }

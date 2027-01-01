@@ -13,7 +13,7 @@ static class ClientVersion
 {
     /// <summary>Names recorded in the props file. These must match the props template.</summary>
     const string PROPS_VERSION = "ClientSdkVersion";
-    const string PROPS_REVISION = "PlayFabApiRevision";
+    const string PROPS_FINGERPRINT = "PlayFabApiFingerprint";
 
     /// <summary>Where the client starts, and where its patch counter begins.</summary>
     const string FLOOR = "2.0.0";
@@ -23,7 +23,7 @@ static class ClientVersion
     /// definitions are fetched concurrently: the individual digests are sorted before being
     /// digested, so a rerun against unchanged inputs yields the same value.
     /// </summary>
-    public static string ApiRevision(IReadOnlyDictionary<string, string> rawDocuments)
+    public static string Fingerprint(IReadOnlyDictionary<string, string> rawDocuments)
     {
         var joined = new StringBuilder();
         foreach (var path in rawDocuments.Keys.OrderBy(key => key, StringComparer.Ordinal))
@@ -47,7 +47,7 @@ static class ClientVersion
     /// The offset still adds, so a release can be forced for a change that is ours rather than
     /// PlayFab's. Major and minor are never inferred: change them by hand in the props file.
     /// </summary>
-    public static string Next(string? recordedVersion, string? recordedRevision, string revision, int offset)
+    public static string Next(string? recordedVersion, string? recordedFingerprint, string fingerprint, int offset)
     {
         var segments = (recordedVersion ?? string.Empty).Split('.');
         if (segments.Length != 3 || !int.TryParse(segments[2], out var patch))
@@ -60,7 +60,7 @@ static class ClientVersion
         }
 
         patch += offset;
-        if (recordedRevision != revision)
+        if (recordedFingerprint != fingerprint)
         {
             patch += 1;
         }
@@ -69,7 +69,7 @@ static class ClientVersion
     }
 
     /// <summary>Reads the version record back out of a previously rendered props file.</summary>
-    public static (string? Version, string? Revision) Read(string propsPath)
+    public static (string? Version, string? Fingerprint) Read(string propsPath)
     {
         if (!File.Exists(propsPath))
         {
@@ -80,6 +80,6 @@ static class ClientVersion
         var root = XDocument.Load(propsPath).Root;
         return (
             root?.Descendants(PROPS_VERSION).FirstOrDefault()?.Value.Trim(),
-            root?.Descendants(PROPS_REVISION).FirstOrDefault()?.Value.Trim());
+            root?.Descendants(PROPS_FINGERPRINT).FirstOrDefault()?.Value.Trim());
     }
 }

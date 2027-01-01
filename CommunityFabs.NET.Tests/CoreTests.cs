@@ -54,7 +54,7 @@ public class CoreTests
     }
 
     [Fact]
-    public async Task EveryCallCarriesTheSdkVersion()
+    public async Task EveryCallCarriesTheClientVersion()
     {
         var handler = new FakeHttpMessageHandler().RespondData("""{"LanguageList":[]}""");
 
@@ -62,7 +62,13 @@ public class CoreTests
             .BuildClient<PlayFabLocalizationApi>()
             .GetLanguageListAsync();
 
-        Assert.Equal(Constants.SdkVersionString, handler.LastRequest.Header("X-PlayFabSDK"));
+        var header = handler.LastRequest.Header("X-PlayFabSDK");
+        Assert.Equal(ClientInfo.SdkVersionString, header);
+
+        // The client must not claim to be PlayFab's own C# SDK: that is what the older package
+        // sends, and it is the reason their logs could not tell the two apart.
+        Assert.StartsWith("CommunityFabs.NET-", header);
+        Assert.DoesNotContain("CSharpSDK", header);
     }
 
     [Fact]

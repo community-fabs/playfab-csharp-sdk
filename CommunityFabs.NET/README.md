@@ -273,15 +273,22 @@ PlayFab release: `2.0.0` is the first release of this API, and a patch digit mea
 the client. Ingesting a change to PlayFab's API definitions bumps the patch by itself, so an
 upstream change is a release without anyone having to pick a number.
 
-The PlayFab revision a build implements travels as build metadata
-(`2.0.0+playfab-1.233.261204`), so any release can be traced back to the definitions behind it.
-That is metadata rather than part of the package version because NuGet disregards build metadata
-when comparing versions, and a version a feed cannot tell apart from its predecessor is a version
-that cannot be pushed.
+The PlayFab build number a release was generated from travels as build metadata
+(`2.0.0+playfab-261204`), spelled the same way the header spells it, so any release can be traced
+back to the definitions behind it. That is metadata rather than part of the package version
+because NuGet disregards build metadata when comparing versions, and a version a feed cannot tell
+apart from its predecessor is a version that cannot be pushed.
 
-Requests report the PlayFab revision in `X-PlayFabSDK` rather than the client's own version,
-because the revision is what the requests speak. The other packages on this feed carry PlayFab's
-number, as they always have.
+Requests identify themselves with `X-PlayFabSDK: CommunityFabs.NET-2.0.0+playfab-261204`, the
+same value as `ClientInfo.SdkVersionString`. It rides in PlayFab's own header because that is the
+only header their CORS allow-list permits: they answer a preflight with a fixed list, so a header
+of our own would block the call in a browser or in Unity WebGL even though the preflight itself
+returns 200. The prefix names this library rather than claiming to be PlayFab's C# SDK at a
+version they never released, and the number after `playfab-` is their build number — the only
+segment of their version that identifies the API definitions behind a release.
+
+The older packages are unaffected: they still send `CSharpSDK-<PlayFab version>` and carry
+PlayFab's number, as they always have.
 
 ## 10. Acknowledgements
 

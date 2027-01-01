@@ -3,8 +3,9 @@ using CommunityFabs.NET.Common;
 namespace CommunityFabs.NET;
 
 /// <summary>
-/// Stamps the SDK version on every call, which is how PlayFab support tells one SDK
-/// and version apart from another in their logs.
+/// Stamps this client's version on every call. It goes in PlayFab's own header because that is
+/// the only header their CORS allow-list permits, and it says CommunityFabs.NET rather than
+/// CSharpSDK so their logs can tell this library apart from the official one.
 /// </summary>
 internal sealed class PlayFabVersionHeaderMiddleware : IPlayFabMiddleware
 {
@@ -13,7 +14,7 @@ internal sealed class PlayFabVersionHeaderMiddleware : IPlayFabMiddleware
         PlayFabNextHandler next,
         CancellationToken cancellationToken)
     {
-        context.Headers["X-PlayFabSDK"] = Constants.SdkVersionString;
+        context.Headers["X-PlayFabSDK"] = ClientInfo.SdkVersionString;
 
         return next(context, cancellationToken);
     }

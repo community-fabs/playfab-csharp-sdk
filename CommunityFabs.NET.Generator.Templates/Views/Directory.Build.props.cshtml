@@ -6,13 +6,19 @@
              carried PlayFab's number (Common, Instance, Functions) keep using it. -->
         <SdkVersion>@Model.PublishVersion</SdkVersion>
 
+        <!-- The third segment of PlayFab's own version, taken from their feed rather than from
+             the offset-corrected number above. That segment is their build number and the only
+             part of it that identifies the API definitions we generated from. Deliberately not
+             offset, so a forced re-release does not claim a PlayFab build that never existed. -->
+        <PlayFabBuildNumber>@Model.PlayFabBuildNumber</PlayFabBuildNumber>
+
         <!-- CommunityFabs.NET's own version. The patch digit moves on its own when the
              upstream API definitions change. -->
         <ClientSdkVersion>@Model.ClientVersion</ClientSdkVersion>
 
-        <!-- Generator state, not a setting: the fingerprint ClientSdkVersion was last bumped
-             against. Do not edit by hand. -->
-        <PlayFabApiRevision>@Model.ApiRevision</PlayFabApiRevision>
+        <!-- Generator state, not a setting: the fingerprint of every upstream document consumed,
+             which ClientSdkVersion was last bumped against. Do not edit by hand. -->
+        <PlayFabApiFingerprint>@Model.ApiFingerprint</PlayFabApiFingerprint>
 
         <!-- Common project properties -->
         <AssemblyVersion>1.0.0.0</AssemblyVersion>

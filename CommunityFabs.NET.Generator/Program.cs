@@ -60,19 +60,24 @@ await Utils.RenderToFile(errorsFilePath, "/Views/PlayFabErrors.cshtml", apiData.
 // The props file is about to be overwritten, and it is also where the client's version record
 // lives, so it has to be read before anything is rendered.
 var buildPropsFilePath = Path.Combine(arguments.OutputDirectory, "Directory.Build.props");
-var (recordedVersion, recordedRevision) = ClientVersion.Read(buildPropsFilePath);
-var revision = ClientVersion.ApiRevision(ApiDetails.RawDocuments);
-Console.WriteLine("Upstream API revision {0}", revision);
+var (recordedVersion, recordedFingerprint) = ClientVersion.Read(buildPropsFilePath);
+var fingerprint = ClientVersion.Fingerprint(ApiDetails.RawDocuments);
+Console.WriteLine("Upstream API fingerprint {0}", fingerprint);
 
 var sdkConstants = new SdkConstants()
 {
     BuildIdentifier = "custom_community-playfab-csharp-sdk",
     SdkVersion = sdkNotes.SdkVersion!["csharp"],
     BuildOffset = arguments.BuildOffset,
-    ClientVersion = ClientVersion.Next(recordedVersion, recordedRevision, revision, arguments.BuildOffset),
-    ApiRevision = revision
+    ClientVersion = ClientVersion.Next(recordedVersion, recordedFingerprint, fingerprint, arguments.BuildOffset),
+    ApiFingerprint = fingerprint
 };
 var constantsFilePath = Path.Combine(commonGeneratedPath, "Constants.cs");
 await Utils.RenderToFile(constantsFilePath, "/Views/Constants.cshtml", sdkConstants);
+
+// The client reports its own version, so that string is generated too rather than being kept
+// in step with the props file by hand.
+var clientInfoFilePath = Path.Combine(sdkGeneratedPath, "ClientInfo.cs");
+await Utils.RenderToFile(clientInfoFilePath, "/Views/ClientInfo.cshtml", sdkConstants);
 
 await Utils.RenderToFile(buildPropsFilePath, "/Views/Directory.Build.props.cshtml", sdkConstants);
