@@ -41,13 +41,14 @@ static class ClientVersion
     /// The next client version, given the record the previous run left behind.
     ///
     /// A run that pulled different upstream documents bumps the patch, because bringing in a
-    /// PlayFab change is exactly the event that used to need <c>--offset</c>. A run that pulled
+    /// PlayFab change is the event that should release a new client on its own. A run that pulled
     /// the same documents leaves the version alone, which keeps the generator idempotent.
     ///
-    /// The offset still adds, so a release can be forced for a change that is ours rather than
-    /// PlayFab's. Major and minor are never inferred: change them by hand in the props file.
+    /// To release a change that is ours rather than PlayFab's, edit the recorded number by hand:
+    /// a hand-set version is preserved verbatim until the upstream fingerprint moves, so the
+    /// generated props file is a record rather than a value that gets recomputed every run.
     /// </summary>
-    public static string Next(string? recordedVersion, string? recordedFingerprint, string fingerprint, int offset)
+    public static string Next(string? recordedVersion, string? recordedFingerprint, string fingerprint)
     {
         var segments = (recordedVersion ?? string.Empty).Split('.');
         if (segments.Length != 3 || !int.TryParse(segments[2], out var patch))
@@ -59,7 +60,6 @@ static class ClientVersion
             return FLOOR;
         }
 
-        patch += offset;
         if (recordedFingerprint != fingerprint)
         {
             patch += 1;

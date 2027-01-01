@@ -10,13 +10,13 @@ on:
         type: boolean
         default: false
         description: "Dry run (Do not commit)"
-      build_offset:
-        description: "Number to add to the version numbers, to force a re-release"
+      legacy_offset:
+        description: "Number to add to the legacy packages' version, to force a re-release"
         required: false
 
 env:
   COMMIT_REASON: ${{ github.event.inputs.commit_reason && format('({0})', github.event.inputs.commit_reason) || '' }}
-  BUILD_OFFSET: ${{ github.event.inputs.build_offset }}
+  LEGACY_OFFSET: ${{ github.event.inputs.legacy_offset }}
 
 jobs:
   build:
@@ -34,7 +34,7 @@ jobs:
           dotnet-version: 10.x
 
       - name: 🚀 Run SDK Generator
-        run: dotnet run --project ./CommunityFabs.NET.Generator/CommunityFabs.NET.Generator.csproj --out=. --offset=${BUILD_OFFSET}
+        run: dotnet run --project ./CommunityFabs.NET.Generator/CommunityFabs.NET.Generator.csproj --out=. --legacy-offset=${LEGACY_OFFSET}
 
       - name: 🕵️ Check for changes
         id: check_changes

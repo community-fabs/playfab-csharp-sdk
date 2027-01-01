@@ -2,8 +2,11 @@
 @model SdkConstants;
 <Project>
     <PropertyGroup>
-        <!-- PlayFab SDK version, offset for forced releases. The packages that have always
-             carried PlayFab's number (Common, Instance, Functions) keep using it. -->
+        <!-- PlayFab SDK version, plus the legacy-offset argument when a re-release is forced.
+             Only the packages that have always carried PlayFab's number use it: Common, Instance,
+             and Functions. Note that XML comments may not contain a double hyphen, so the flag is
+             named here without its leading dashes: a stray pair breaks every build in the
+             repository, because MSBuild imports this file. -->
         <SdkVersion>@Model.PublishVersion</SdkVersion>
 
         <!-- The third segment of PlayFab's own version, taken from their feed rather than from
@@ -12,8 +15,10 @@
              offset, so a forced re-release does not claim a PlayFab build that never existed. -->
         <PlayFabBuildNumber>@Model.PlayFabBuildNumber</PlayFabBuildNumber>
 
-        <!-- CommunityFabs.NET's own version. The patch digit moves on its own when the
-             upstream API definitions change. -->
+        <!-- CommunityFabs.NET's own version. The patch digit moves on its own when the upstream
+             API definitions change. To release a change that is ours rather than PlayFab's, edit
+             this number by hand: it is carried forward untouched until the fingerprint below
+             moves, so the generated file is a record rather than a recomputed value. -->
         <ClientSdkVersion>@Model.ClientVersion</ClientSdkVersion>
 
         <!-- Generator state, not a setting: the fingerprint of every upstream document consumed,

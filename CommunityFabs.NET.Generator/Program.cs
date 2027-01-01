@@ -1,4 +1,6 @@
-﻿using CommunityFabs.NET.Generator;
+﻿using System.Xml;
+using System.Xml.Linq;
+using CommunityFabs.NET.Generator;
 using CommunityFabs.NET.Generator.Templates.Models;
 
 var arguments = CommandArguments.Parse(args);
@@ -68,8 +70,8 @@ var sdkConstants = new SdkConstants()
 {
     BuildIdentifier = "custom_community-playfab-csharp-sdk",
     SdkVersion = sdkNotes.SdkVersion!["csharp"],
-    BuildOffset = arguments.BuildOffset,
-    ClientVersion = ClientVersion.Next(recordedVersion, recordedFingerprint, fingerprint, arguments.BuildOffset),
+    LegacyOffset = arguments.LegacyOffset,
+    ClientVersion = ClientVersion.Next(recordedVersion, recordedFingerprint, fingerprint),
     ApiFingerprint = fingerprint
 };
 var constantsFilePath = Path.Combine(commonGeneratedPath, "Constants.cs");
@@ -80,4 +82,32 @@ await Utils.RenderToFile(constantsFilePath, "/Views/Constants.cshtml", sdkConsta
 var clientInfoFilePath = Path.Combine(sdkGeneratedPath, "ClientInfo.cs");
 await Utils.RenderToFile(clientInfoFilePath, "/Views/ClientInfo.cshtml", sdkConstants);
 
-await Utils.RenderToFile(buildPropsFilePath, "/Views/Directory.Build.props.cshtml", sdkConstants);
+// Rendered beside its final path and only moved into place once it parses. This file is imported
+// by every project in the repository, and an XML comment holding a double hyphen, which is easy
+// to write when naming a flag like the legacy-offset one, makes MSBuild refuse to load it. On disk
+// that breaks the whole build with an error that does not point at the template, so a bad render
+// has to fail here, and fail without leaving the bad file behind.
+var renderedPropsPath = buildPropsFilePath + ".pending";
+try
+{
+    await Utils.RenderToFile(renderedPropsPath, "/Views/Directory.Build.props.cshtml", sdkConstants);
+    try
+    {
+        XDocument.Load(renderedPropsPath);
+    }
+    catch (XmlException e)
+    {
+        throw new InvalidOperationException(
+            "The rendered props file is not valid XML, so MSBuild would fail to import it and nothing "
+            + "in the repository would build: " + e.Message
+            + ". Check Directory.Build.props.cshtml: an XML comment may not contain a double hyphen.",
+            e);
+    }
+
+    File.Move(renderedPropsPath, buildPropsFilePath, true);
+}
+catch
+{
+    File.Delete(renderedPropsPath);
+    throw;
+}

@@ -7,7 +7,13 @@ public class SdkConstants
 {
     public required string SdkVersion { get; set; }
     public required string BuildIdentifier { get; set; }
-    public required int BuildOffset { get; set; }
+
+    /// <summary>
+    /// Added to the parity version of the packages that have always carried PlayFab's number, so
+    /// that a release can be forced for a change that is ours rather than theirs. It does not
+    /// touch CommunityFabs.NET, whose version is recorded in the props file instead.
+    /// </summary>
+    public required int LegacyOffset { get; set; }
 
     /// <summary>
     /// CommunityFabs.NET's own semver. It does not follow <see cref="SdkVersion"/>, so that a
@@ -26,7 +32,7 @@ public class SdkConstants
         {
             var versionSegments = SdkVersion.Split('.');
             int patchVersion = versionSegments.Length > 2 ? int.Parse(versionSegments[2]) : 0;
-            patchVersion += BuildOffset;
+            patchVersion += LegacyOffset;
             return $"{versionSegments[0]}.{versionSegments[1]}.{patchVersion}";
         }
     }

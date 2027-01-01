@@ -271,7 +271,10 @@ Two behaviours worth knowing about the generated code:
 The package is versioned on its own schedule, so the number describes this client rather than a
 PlayFab release: `2.0.0` is the first release of this API, and a patch digit means a change to
 the client. Ingesting a change to PlayFab's API definitions bumps the patch by itself, so an
-upstream change is a release without anyone having to pick a number.
+upstream change is a release without anyone having to pick a number. A change that is ours rather
+than PlayFab's is released by editing the recorded number in `Directory.Build.props`: the
+generator carries it forward untouched until the recorded upstream fingerprint moves. Only the
+legacy packages take `--legacy-offset`, which exists to force their re-release.
 
 The PlayFab build number a release was generated from travels as build metadata
 (`2.0.0+playfab-261204`), spelled the same way the header spells it, so any release can be traced

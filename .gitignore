@@ -364,3 +364,6 @@ FodyWeavers.xsd
 
 # used by CI to package up the projects for Nuget
 nuget.config
+
+# the props file the generator renders before it has checked that MSBuild can read it
+Directory.Build.props.pending
