@@ -5,7 +5,7 @@
              and Functions. Note that XML comments may not contain a double hyphen, so the flag is
              named here without its leading dashes: a stray pair breaks every build in the
              repository, because MSBuild imports this file. -->
-        <SdkVersion>1.233.261204</SdkVersion>
+        <SdkVersion>1.233.261205</SdkVersion>
 
         <!-- The third segment of PlayFab's own version, taken from their feed rather than from
              the offset-corrected number above. That segment is their build number and the only
