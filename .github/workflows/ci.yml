@@ -27,7 +27,7 @@ jobs:
       # ProjectReference, so a compile check stays independent of whether
       # $(SdkVersion) has been published yet.
       - name: 🏗 Build the shipped packages
-        run: dotnet build CommunityFabs.NET.sln -c Debug
+        run: dotnet build CommunityFabs.NET.slnx -c Debug
 
       # The test project is in the shipped solution, so the build above already
       # compiled it; this runs it. Debug for the same reason as above: the tests
@@ -40,4 +40,4 @@ jobs:
       # tool only gets built when someone dispatches a regeneration, which is how a
       # broken templates project stayed invisible for as long as it did.
       - name: 🏗 Build CommunityFabs.NET.Generator and Templates
-        run: dotnet build CommunityFabs.NET.Generator.sln -c Debug
+        run: dotnet build CommunityFabs.NET.Generator.slnx -c Debug

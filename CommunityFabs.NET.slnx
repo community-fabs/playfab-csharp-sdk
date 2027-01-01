@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="CommunityFabs.NET.Common/CommunityFabs.NET.Common.csproj" />
+  <Project Path="CommunityFabs.NET.Functions/CommunityFabs.NET.Functions.csproj" />
+  <Project Path="CommunityFabs.NET.Instance/CommunityFabs.NET.Instance.csproj" />
+  <Project Path="CommunityFabs.NET.Tests/CommunityFabs.NET.Tests.csproj" />
+  <Project Path="CommunityFabs.NET/CommunityFabs.NET.csproj" />
+</Solution>

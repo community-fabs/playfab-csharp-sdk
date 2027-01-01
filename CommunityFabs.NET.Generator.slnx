@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CommunityFabs.NET.Generator.Templates/CommunityFabs.NET.Generator.Templates.csproj" />
+  <Project Path="CommunityFabs.NET.Generator/CommunityFabs.NET.Generator.csproj" />
+</Solution>
