@@ -5,7 +5,7 @@ namespace CommunityFabs.NET;
 /// <summary>
 /// The Client area of the PlayFab API. Implementations come from
 /// <see cref="PlayFabApiClient.BuildClient{TClient}"/>, or from constructing
-/// <c>PlayFabClientApi</c> directly.
+/// <c>PlayFabClientApi</c> with its <c>Client</c> set.
 /// </summary>
 public interface IPlayFabClientApi {
     /// <summary>

@@ -5,7 +5,7 @@ namespace CommunityFabs.NET;
 /// <summary>
 /// The Multiplayer area of the PlayFab API. Implementations come from
 /// <see cref="PlayFabApiClient.BuildClient{TClient}"/>, or from constructing
-/// <c>PlayFabMultiplayerApi</c> directly.
+/// <c>PlayFabMultiplayerApi</c> with its <c>Client</c> set.
 /// </summary>
 public interface IPlayFabMultiplayerApi {
     /// <summary>

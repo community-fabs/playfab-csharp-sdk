@@ -1,11 +1,14 @@
 using CommunityFabs.NET.Common.Models.CloudScript;
+using System.Diagnostics.CodeAnalysis;
 
 namespace CommunityFabs.NET;
 
 /// <inheritdoc />
 public sealed class PlayFabCloudScriptApi : PlayFabAreaApi, IPlayFabCloudScriptApi {
 
-    public PlayFabCloudScriptApi(PlayFabApiClient client) : base(client) {
+    [SetsRequiredMembers]
+    public PlayFabCloudScriptApi() {
+        Client = null!;
     }
 
     /// <inheritdoc />

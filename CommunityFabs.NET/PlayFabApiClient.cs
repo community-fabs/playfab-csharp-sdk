@@ -118,25 +118,14 @@ public sealed class PlayFabApiClient
     /// it is needed instead of holding on to it.
     /// </summary>
     /// <remarks>
-    /// An area must expose <c>public PlayFab{Area}Api(PlayFabApiClient)</c>. That
-    /// constructor is also the trim-friendly way in —
-    /// <c>new PlayFabLocalizationApi(client)</c> — because this method reaches the
-    /// constructor by reflection, which is what IL2CPP and Native AOT strip.
+    /// Nothing here is reflective. The <c>new()</c> constraint compiles to a direct
+    /// allocation, and <see cref="PlayFabAreaApi.Client"/> is a required member, so the
+    /// compiler enforces the wiring a linker would otherwise have to preserve. Writing
+    /// <c>new PlayFabLocalizationApi { Client = client }</c> is the same construction.
     /// </remarks>
     public TClient BuildClient<TClient>()
-        where TClient : PlayFabAreaApi
-    {
-        var constructor = typeof(TClient).GetConstructor(new[] { typeof(PlayFabApiClient) });
-
-        if (constructor is null)
-        {
-            throw new InvalidOperationException(
-                $"{typeof(TClient).Name} needs a public constructor taking a {nameof(PlayFabApiClient)} "
-                + "to be built from a client.");
-        }
-
-        return (TClient)constructor.Invoke(new object[] { this });
-    }
+        where TClient : PlayFabAreaApi, new()
+        => new() { Client = this };
 
     internal PlayFabNextHandler Pipeline
     {

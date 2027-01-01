@@ -1,11 +1,14 @@
 using CommunityFabs.NET.Common.Models.Matchmaker;
+using System.Diagnostics.CodeAnalysis;
 
 namespace CommunityFabs.NET;
 
 /// <inheritdoc />
 public sealed class PlayFabMatchmakerApi : PlayFabAreaApi, IPlayFabMatchmakerApi {
 
-    public PlayFabMatchmakerApi(PlayFabApiClient client) : base(client) {
+    [SetsRequiredMembers]
+    public PlayFabMatchmakerApi() {
+        Client = null!;
     }
 
     /// <inheritdoc />

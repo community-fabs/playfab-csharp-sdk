@@ -5,7 +5,7 @@ namespace CommunityFabs.NET;
 /// <summary>
 /// The Groups area of the PlayFab API. Implementations come from
 /// <see cref="PlayFabApiClient.BuildClient{TClient}"/>, or from constructing
-/// <c>PlayFabGroupsApi</c> directly.
+/// <c>PlayFabGroupsApi</c> with its <c>Client</c> set.
 /// </summary>
 public interface IPlayFabGroupsApi {
     /// <summary>

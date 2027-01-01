@@ -5,7 +5,7 @@ namespace CommunityFabs.NET;
 /// <summary>
 /// The Profiles area of the PlayFab API. Implementations come from
 /// <see cref="PlayFabApiClient.BuildClient{TClient}"/>, or from constructing
-/// <c>PlayFabProfilesApi</c> directly.
+/// <c>PlayFabProfilesApi</c> with its <c>Client</c> set.
 /// </summary>
 public interface IPlayFabProfilesApi {
     /// <summary>

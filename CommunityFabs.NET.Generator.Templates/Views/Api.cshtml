@@ -1,13 +1,16 @@
 ﻿@using CommunityFabs.NET.Generator.Templates.Models;
 @model LegacyApiDocument;
 using CommunityFabs.NET.Common.Models.@Model.Name;
+using System.Diagnostics.CodeAnalysis;
 
 namespace CommunityFabs.NET;
 
 /// <inheritdoc />
 public sealed class PlayFab@(Model.Name)Api : PlayFabAreaApi, IPlayFab@(Model.Name)Api {
 
-    public PlayFab@(Model.Name)Api(PlayFabApiClient client) : base(client) {
+    [SetsRequiredMembers]
+    public PlayFab@(Model.Name)Api() {
+        Client = null!;
     }
 
 @foreach (var apiCall in Model.Calls!)

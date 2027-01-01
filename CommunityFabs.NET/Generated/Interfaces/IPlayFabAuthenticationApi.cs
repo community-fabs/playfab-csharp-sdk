@@ -5,7 +5,7 @@ namespace CommunityFabs.NET;
 /// <summary>
 /// The Authentication area of the PlayFab API. Implementations come from
 /// <see cref="PlayFabApiClient.BuildClient{TClient}"/>, or from constructing
-/// <c>PlayFabAuthenticationApi</c> directly.
+/// <c>PlayFabAuthenticationApi</c> with its <c>Client</c> set.
 /// </summary>
 public interface IPlayFabAuthenticationApi {
     /// <summary>

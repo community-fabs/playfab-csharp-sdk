@@ -5,7 +5,7 @@ namespace CommunityFabs.NET;
 /// <summary>
 /// The Events area of the PlayFab API. Implementations come from
 /// <see cref="PlayFabApiClient.BuildClient{TClient}"/>, or from constructing
-/// <c>PlayFabEventsApi</c> directly.
+/// <c>PlayFabEventsApi</c> with its <c>Client</c> set.
 /// </summary>
 public interface IPlayFabEventsApi {
     /// <summary>

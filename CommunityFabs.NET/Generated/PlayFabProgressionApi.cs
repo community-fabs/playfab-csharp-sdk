@@ -1,11 +1,14 @@
 using CommunityFabs.NET.Common.Models.Progression;
+using System.Diagnostics.CodeAnalysis;
 
 namespace CommunityFabs.NET;
 
 /// <inheritdoc />
 public sealed class PlayFabProgressionApi : PlayFabAreaApi, IPlayFabProgressionApi {
 
-    public PlayFabProgressionApi(PlayFabApiClient client) : base(client) {
+    [SetsRequiredMembers]
+    public PlayFabProgressionApi() {
+        Client = null!;
     }
 
     /// <inheritdoc />

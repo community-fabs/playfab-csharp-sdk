@@ -5,7 +5,7 @@ namespace CommunityFabs.NET;
 /// <summary>
 /// The Localization area of the PlayFab API. Implementations come from
 /// <see cref="PlayFabApiClient.BuildClient{TClient}"/>, or from constructing
-/// <c>PlayFabLocalizationApi</c> directly.
+/// <c>PlayFabLocalizationApi</c> with its <c>Client</c> set.
 /// </summary>
 public interface IPlayFabLocalizationApi {
     /// <summary>

@@ -1,11 +1,14 @@
 using CommunityFabs.NET.Common.Models.Localization;
+using System.Diagnostics.CodeAnalysis;
 
 namespace CommunityFabs.NET;
 
 /// <inheritdoc />
 public sealed class PlayFabLocalizationApi : PlayFabAreaApi, IPlayFabLocalizationApi {
 
-    public PlayFabLocalizationApi(PlayFabApiClient client) : base(client) {
+    [SetsRequiredMembers]
+    public PlayFabLocalizationApi() {
+        Client = null!;
     }
 
     /// <inheritdoc />

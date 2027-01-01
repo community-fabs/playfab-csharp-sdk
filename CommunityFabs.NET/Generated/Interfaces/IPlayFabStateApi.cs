@@ -5,7 +5,7 @@ namespace CommunityFabs.NET;
 /// <summary>
 /// The State area of the PlayFab API. Implementations come from
 /// <see cref="PlayFabApiClient.BuildClient{TClient}"/>, or from constructing
-/// <c>PlayFabStateApi</c> directly.
+/// <c>PlayFabStateApi</c> with its <c>Client</c> set.
 /// </summary>
 public interface IPlayFabStateApi {
     /// <summary>

@@ -63,9 +63,14 @@ if (languages.LanguageList != null)
 }
 ```
 
-Constructing the area directly — `new PlayFabLocalizationApi(client)` — is the same
-thing, and is the form to use when trimming or IL2CPP strips the constructor that
-`BuildClient<TClient>()` looks for by reflection.
+Constructing one directly is the same thing:
+
+```csharp
+var localization = new PlayFabLocalizationApi { Client = client };
+```
+
+`BuildClient<TClient>()` performs that construction and nothing more, so neither form goes
+through reflection, which is the lookup a linker cannot follow.
 
 A method returns its result type directly. There is no wrapper to unwrap and no
 `Error` field to check, because a failed call leaves by exception:

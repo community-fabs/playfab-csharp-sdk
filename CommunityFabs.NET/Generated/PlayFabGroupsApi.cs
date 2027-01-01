@@ -1,11 +1,14 @@
 using CommunityFabs.NET.Common.Models.Groups;
+using System.Diagnostics.CodeAnalysis;
 
 namespace CommunityFabs.NET;
 
 /// <inheritdoc />
 public sealed class PlayFabGroupsApi : PlayFabAreaApi, IPlayFabGroupsApi {
 
-    public PlayFabGroupsApi(PlayFabApiClient client) : base(client) {
+    [SetsRequiredMembers]
+    public PlayFabGroupsApi() {
+        Client = null!;
     }
 
     /// <inheritdoc />

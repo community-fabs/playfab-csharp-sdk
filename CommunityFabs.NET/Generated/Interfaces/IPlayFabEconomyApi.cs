@@ -5,7 +5,7 @@ namespace CommunityFabs.NET;
 /// <summary>
 /// The Economy area of the PlayFab API. Implementations come from
 /// <see cref="PlayFabApiClient.BuildClient{TClient}"/>, or from constructing
-/// <c>PlayFabEconomyApi</c> directly.
+/// <c>PlayFabEconomyApi</c> with its <c>Client</c> set.
 /// </summary>
 public interface IPlayFabEconomyApi {
     /// <summary>

@@ -277,6 +277,29 @@ public class RequestTests
         Assert.Contains("nope", legacy.ErrorMessage);
     }
 
+    [Fact]
+    public async Task AnAreaCanBeWiredUpByIDirectConstruction()
+    {
+        var handler = new FakeHttpMessageHandler().RespondData(NoLanguages);
+        var client = TestClientFactory.Create(handler);
+
+        var result = await new PlayFabLocalizationApi { Client = client }.GetLanguageListAsync();
+
+        Assert.Empty(result.LanguageList!);
+    }
+
+    [Fact]
+    public async Task AnAreaWithNoClientSaysSoRatherThanNullReferencing()
+    {
+        // The parameterless constructor exists so areas can satisfy a new() constraint,
+        // so an area that was allocated but never wired is reachable by hand.
+        var area = new PlayFabLocalizationApi();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => area.GetLanguageListAsync());
+
+        Assert.Contains(nameof(PlayFabLocalizationApi), error.Message);
+    }
+
     private static Task<GetLanguageListResponse> Call(FakeHttpMessageHandler handler)
         => TestClientFactory.Create(handler)
             .BuildClient<PlayFabLocalizationApi>()

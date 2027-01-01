@@ -5,7 +5,7 @@ namespace CommunityFabs.NET;
 /// <summary>
 /// The Sweepstakes area of the PlayFab API. Implementations come from
 /// <see cref="PlayFabApiClient.BuildClient{TClient}"/>, or from constructing
-/// <c>PlayFabSweepstakesApi</c> directly.
+/// <c>PlayFabSweepstakesApi</c> with its <c>Client</c> set.
 /// </summary>
 public interface IPlayFabSweepstakesApi {
     /// <summary>

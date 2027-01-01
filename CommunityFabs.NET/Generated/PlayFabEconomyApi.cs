@@ -1,11 +1,14 @@
 using CommunityFabs.NET.Common.Models.Economy;
+using System.Diagnostics.CodeAnalysis;
 
 namespace CommunityFabs.NET;
 
 /// <inheritdoc />
 public sealed class PlayFabEconomyApi : PlayFabAreaApi, IPlayFabEconomyApi {
 
-    public PlayFabEconomyApi(PlayFabApiClient client) : base(client) {
+    [SetsRequiredMembers]
+    public PlayFabEconomyApi() {
+        Client = null!;
     }
 
     /// <inheritdoc />
