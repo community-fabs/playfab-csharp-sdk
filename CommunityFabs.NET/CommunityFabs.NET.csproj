@@ -7,7 +7,11 @@
          both legs get the same one. -->
     <LangVersion>12</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    	<Nullable>enable</Nullable>
+    <!-- Advertises the package as trim and Native AOT compatible, and turns on the
+         analyzers that make good on it: reintroducing a call that reflects would fail the
+         build rather than quietly break someone's IL2CPP or AOT publish. -->
+    <IsAotCompatible>true</IsAotCompatible>
 	<PackageReadmeFile>README.md</PackageReadmeFile>
 	<PackageLicenseFile>LICENSE</PackageLicenseFile>
 	<Description>Unofficial PlayFab client SDK for .NET: immutable options, middleware, typed results. Not supported or endorsed by PlayFab.</Description>

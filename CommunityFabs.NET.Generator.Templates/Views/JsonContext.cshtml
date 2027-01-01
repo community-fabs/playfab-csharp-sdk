@@ -1,0 +1,39 @@
+@using CommunityFabs.NET.Generator.Templates.Models;
+@model List<JsonSerializableType>;
+using System.Text.Json.Serialization;
+
+// Registering a model means naming it, and roughly 200 of PlayFab's models are marked
+// obsolete but still reachable from a live endpoint. Naming one here is not the caller
+// opting into it, so the warning that is right everywhere else is wrong on this list.
+#pragma warning disable CS0618
+
+namespace CommunityFabs.NET;
+
+/// <summary>
+/// Source-generated JSON metadata for the PlayFab models, so that serialization does not
+/// have to reflect over a type at runtime. Registering every data type the API surface can
+/// send or receive is what makes the package usable from a trimmed or Native AOT build,
+/// where the alternative is a runtime failure rather than a compile-time one.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The generated context is first in the resolver chain of
+/// <see cref="PlayFabClientOptions.SerializerOptions"/>, so an ordinary caller never has to
+/// name it. A caller who supplies their own options takes over that chain and should add
+/// <c>PlayFabJsonSerializerContext.Default</c> to it.
+/// </para>
+/// <para>
+/// A handful of PlayFab members are typed <c>object</c> and carry values no source
+/// generator can have seen, such as <c>RunCloudScriptRequest.Params</c>. Those are the only
+/// members that still need the reflection resolver, which is why it stays last in the chain
+/// rather than being dropped.
+/// </para>
+/// </remarks>
+[JsonSourceGenerationOptions(PropertyNameCaseInsensitive = true)]
+@foreach (var type in Model)
+{
+@Html.Raw($"[JsonSerializable(typeof({type.TypeName}), TypeInfoPropertyName = \"{type.TypeInfoPropertyName}\")]\r\n")
+}
+public partial class PlayFabJsonSerializerContext : JsonSerializerContext
+{
+}

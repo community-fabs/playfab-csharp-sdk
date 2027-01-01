@@ -51,6 +51,26 @@ foreach (var apiDoc in apiData)
 var errorsFilePath = Path.Combine(commonGeneratedPath, "PlayFabErrors.cs");
 await Utils.RenderToFile(errorsFilePath, "/Views/PlayFabErrors.cshtml", apiData.First());
 
+// One JSON context for the whole client package rather than one per area: the same model
+// type appears in several areas' documents, and the context is a single flat registry.
+//
+// Every registration carries an explicit TypeInfoPropertyName. PlayFab reuses type names
+// across areas (EmptyResponse alone is declared once per area), and where two registered
+// types would want the same property name the generator emits metadata for the first and
+// silently leaves the rest with none (SYSLIB1031). A missing registration is worse than a
+// warning: GetTypeInfo throws while configuring the model that reaches it, so the hole
+// shows up as a runtime failure on one area's endpoint. The collections and the nullable
+// enums are registered too for the same reason, because the generator has to name those as
+// well, and List<X> is only unique while X is.
+var jsonSerializableTypes = JsonSerializableType.All(apiData)
+    .GroupBy(type => type.TypeName, StringComparer.Ordinal)
+    .Select(group => group.OrderBy(type => type.TypeInfoPropertyName, StringComparer.Ordinal).First())
+    .OrderBy(type => type.TypeName, StringComparer.Ordinal)
+    .ToList();
+
+var jsonContextFilePath = Path.Combine(sdkGeneratedPath, "PlayFabJsonSerializerContextTypes.cs");
+await Utils.RenderToFile(jsonContextFilePath, "/Views/JsonContext.cshtml", jsonSerializableTypes);
+
 var sdkConstants = new SdkConstants()
 {
     BuildIdentifier = "custom_community-playfab-csharp-sdk",

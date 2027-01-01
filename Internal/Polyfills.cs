@@ -20,5 +20,17 @@ namespace System.Diagnostics.CodeAnalysis {
   // Common gets by without this half of the file.
   [AttributeUsage(AttributeTargets.Constructor, AllowMultiple = false, Inherited = false)]
   internal sealed class SetsRequiredMembersAttribute : Attribute { }
+
+  // The trim and AOT analyzers read this to accept a call that is only reached on a path
+  // they cannot follow. The attribute is net5+, and the only one System.Text.Json brings
+  // for this target is internal, which is why the name resolves but is rejected as
+  // inaccessible without it here.
+  [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Method | AttributeTargets.Constructor | AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = true, Inherited = false)]
+  internal sealed class UnconditionalSuppressMessageAttribute : Attribute {
+      public UnconditionalSuppressMessageAttribute(string category, string checkId) { Category = category; CheckId = checkId; }
+      public string Category { get; }
+      public string CheckId { get; }
+      public string? Justification { get; set; }
+  }
 }
 #endif

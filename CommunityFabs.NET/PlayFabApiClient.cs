@@ -1,4 +1,8 @@
+using System.Text;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using CommunityFabs.NET.Common;
 
 namespace CommunityFabs.NET;
@@ -21,11 +25,26 @@ namespace CommunityFabs.NET;
 /// </example>
 public sealed class PlayFabApiClient
 {
-    private static readonly JsonSerializerOptions DefaultSerializerOptions = new JsonSerializerOptions
+    private static readonly JsonSerializerOptions DefaultSerializerOptions = CreateDefaultSerializerOptions();
+
+    /// <summary>
+    /// Generated metadata first, reflection last. PlayFab sends the same casing the models
+    /// declare, so the case-insensitivity only forgives a response that does not, and
+    /// request bodies are unaffected.
+    /// </summary>
+    /// <remarks>
+    /// The reflection resolver is last rather than absent because a handful of PlayFab
+    /// members are typed <c>object</c> and carry values no source generator can have seen.
+    /// Under trimming those members are the only ones that lose their metadata, and the
+    /// failure names them; a caller who would rather not link the reflection resolver at
+    /// all passes their own options with the generated context alone.
+    /// </remarks>
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Reached only for types the generated context does not cover, which is the same reflection the package used before source generation.")]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "As above: the generated context answers every PlayFab model, so this is not on the path an AOT build takes for them.")]
+    private static JsonSerializerOptions CreateDefaultSerializerOptions() => new JsonSerializerOptions
     {
-        // PlayFab sends the same casing the models declare, so this only forgives a
-        // response that does not; request bodies are unaffected.
         PropertyNameCaseInsensitive = true,
+        TypeInfoResolverChain = { PlayFabJsonSerializerContext.Default, new DefaultJsonTypeInfoResolver() },
     };
 
     private readonly object _gate = new object();

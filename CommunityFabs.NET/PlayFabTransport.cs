@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using CommunityFabs.NET.Common;
 
 namespace CommunityFabs.NET;
@@ -26,7 +27,7 @@ internal static class PlayFabTransport
     {
         var body = context.Request is null
             ? "{}"
-            : JsonSerializer.Serialize(context.Request, context.SerializerOptions);
+            : JsonSerializer.Serialize(context.Request, ResolveTypeInfo(context.SerializerOptions, context.Request.GetType()));
 
         using var request = new HttpRequestMessage(PostMethod, context.Url);
         // ByteArrayContent with an explicit Content-Type rather than StringContent, so the
@@ -141,7 +142,7 @@ internal static class PlayFabTransport
                 apiPath: context.Call.Path);
         }
 
-        var result = data.Deserialize(context.ResultType, context.SerializerOptions);
+        var result = data.Deserialize(ResolveTypeInfo(context.SerializerOptions, context.ResultType));
 
         return new PlayFabResponse(result, (int)response.StatusCode, requestId);
     }
@@ -170,7 +171,7 @@ internal static class PlayFabTransport
         ErrorPayload? error;
         try
         {
-            error = JsonSerializer.Deserialize<ErrorPayload>(payload, context.SerializerOptions);
+            error = JsonSerializer.Deserialize(payload, PlayFabErrorJsonContext.Default.ErrorPayload);
         }
         catch (JsonException e)
         {
@@ -255,10 +256,23 @@ internal static class PlayFabTransport
         payload.Length <= 512 ? payload : payload.Substring(0, 512) + "…";
 
     /// <summary>
-    /// PlayFab's error body. Closed generic rather than reflection over a runtime type,
-    /// so source-generated serialization can cover it later without changing this file.
+    /// The JSON metadata to serialize with, from the caller's resolver if it has one and
+    /// from the generated context otherwise. Neither branch reflects, which is what keeps
+    /// the whole package usable from a trimmed or Native AOT build.
     /// </summary>
-    private sealed class ErrorPayload
+    private static JsonTypeInfo ResolveTypeInfo(JsonSerializerOptions options, Type type)
+        => options.TypeInfoResolver?.GetTypeInfo(type, options)
+           ?? PlayFabJsonSerializerContext.Default.GetTypeInfo(type)
+           ?? throw new InvalidOperationException(
+               $"No JSON metadata for {type.FullName}. Add {nameof(PlayFabJsonSerializerContext)}.Default "
+               + "to the type info resolver chain of the serializer options.");
+
+    /// <summary>
+    /// PlayFab's error body. Registered on <see cref="PlayFabErrorJsonContext"/>, so it is
+    /// serialized from generated metadata like every model. It is internal rather than
+    /// private for that reason: a context can only name a type it can reach.
+    /// </summary>
+    internal sealed class ErrorPayload
     {
         [JsonPropertyName("code")]
         public int? Code { get; set; }

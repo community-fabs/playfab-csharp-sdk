@@ -278,6 +278,19 @@ public class RequestTests
     }
 
     [Fact]
+    public async Task ReadsModelPropertiesRegardlessOfTheirCasing()
+    {
+        // PlayFab sends the casing the models declare, so this only forgives a response that
+        // does not. It matters here because the metadata now comes from the generated
+        // context, whose options are its own and not the ones the caller passed in.
+        var handler = new FakeHttpMessageHandler().RespondData(@"{""lAnGuAgElIsT"":[""en-GB""]}");
+
+        var result = await Call(handler);
+
+        Assert.Equal(new[] { "en-GB" }, result.LanguageList);
+    }
+
+    [Fact]
     public async Task AnAreaCanBeWiredUpByIDirectConstruction()
     {
         var handler = new FakeHttpMessageHandler().RespondData(NoLanguages);
