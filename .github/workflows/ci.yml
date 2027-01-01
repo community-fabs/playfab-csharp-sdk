@@ -29,9 +29,8 @@ jobs:
       - name: 🏗 Build CommunityFabs.NET.Common, Instance and Functions
         run: dotnet build CommunityFabs.NET.sln -c Debug
 
-      # Not in the shipped solution, so nothing else compiles it. This is what
-      # catches a misconfigured file under Static/: the templates project has to
-      # exclude those from its own compilation, and a stale exclusion list shows
-      # up here as compile errors rather than as a failed regeneration days later.
+      # Not in the shipped solution, so nothing else compiles it. Without this the
+      # tool only gets built when someone dispatches a regeneration, which is how a
+      # broken templates project stayed invisible for as long as it did.
       - name: 🏗 Build CommunityFabs.NET.Generator and Templates
         run: dotnet build CommunityFabs.NET.Generator.sln -c Debug
