@@ -29,6 +29,7 @@ attributes are used, so the models work with any serializer, not just
 
 ## 4. Related packages
 
+- `CommunityFabs.NET` — the client API: immutable options, middleware, typed results
 - `CommunityFabs.NET.Instance` — ready-to-use API classes, including the HTTP transport
 - `CommunityFabs.NET.Functions` — helpers for using PlayFab from Azure Functions
 
