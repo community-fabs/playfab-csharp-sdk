@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Experimentation;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabExperimentationApi : PlayFabAreaApi, IPlayFabExperime
     public PlayFabExperimentationApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabExperimentationJsonContext.Default;
 
     /// <inheritdoc />
     public Task<CreateExclusionGroupResult> CreateExclusionGroupAsync(CreateExclusionGroupRequest? request = null, CancellationToken cancellationToken = default)

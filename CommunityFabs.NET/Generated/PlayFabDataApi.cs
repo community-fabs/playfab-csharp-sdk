@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Data;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabDataApi : PlayFabAreaApi, IPlayFabDataApi {
     public PlayFabDataApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabDataJsonContext.Default;
 
     /// <inheritdoc />
     public Task<AbortFileUploadsResponse> AbortFileUploadsAsync(AbortFileUploadsRequest? request = null, CancellationToken cancellationToken = default)

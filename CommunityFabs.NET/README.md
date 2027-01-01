@@ -34,25 +34,24 @@ linker guessing:
 
 - An area is created through a `new()` constraint rather than by looking up a constructor,
   so the constructor is referenced like any other call.
-- Request bodies and result models are serialised from generated metadata in
-  `PlayFabJsonSerializerContext`, which the build registers for every PlayFab model — the
-  845 methods' request and result types, and the collections and nullable enums they
-  contain.
+- Request bodies and result models are serialised from generated metadata. Each area gets its
+  own context, registered for the types that area declares plus the collections and nullable
+  enums its properties imply.
 
-The generated context is first in the default resolver chain, with the reflection resolver
-last, so ordinary callers change nothing and pay nothing. The reflection resolver is there
-for one reason: a handful of PlayFab members are typed `object` and carry values no
-source generator can have seen, `RunCloudScriptRequest.Params` being the notable one. Those
-members are the only ones whose metadata cannot be generated ahead of time.
+An area hands its own context to the pipeline, so the metadata an application reaches is the
+metadata for the areas it calls. That distinction is the whole reason for the per-area split:
+a context is a class, and a class nothing references is a class a linker removes. In a trimmed
+build that calls two of the nineteen areas, the PlayFab assemblies come to about 2.2 MB
+against 10.7 MB for the same build without the split; a build that calls one small area lands
+near 100 KB. An application that calls every area still pays for all of it, and pays about the
+same as it would have, so the split is a gain and never a loss.
 
-Passing your own `JsonSerializerOptions` hands you the resolver chain, so add
-`PlayFabJsonSerializerContext.Default` to it. Without it the models fall back to reflection,
-which is precisely what an AOT build cannot always do.
-
-Because the metadata is one flat registry, an application that calls a single area still
-ships the metadata for every model: the client assembly is around 10 MB with it and around
-0.3 MB without. Splitting the registry per area is the lever on that number, but it needs
-the resolver chain built per area too, or every context stays reachable and nothing trims.
+Nothing has to be named by hand: the generated context goes in front of whatever resolvers
+the caller configured, and reflection stays last. Reflection is in the chain for one reason —
+a handful of PlayFab members are typed `object` and carry values no source generator can have
+seen, `RunCloudScriptRequest.Params` being the notable one. Those members are the only ones
+whose metadata cannot be generated ahead of time, and if they matter to an AOT build, the
+fix is to register the types behind them on a context of the application's own.
 
 Unity's IL2CPP is a different toolchain and is not covered by the same claim, though it
 benefits from both points above for the same reason.

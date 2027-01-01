@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Insights;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabInsightsApi : PlayFabAreaApi, IPlayFabInsightsApi {
     public PlayFabInsightsApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabInsightsJsonContext.Default;
 
     /// <inheritdoc />
     public Task<InsightsGetDetailsResponse> GetDetailsAsync(InsightsEmptyRequest? request = null, CancellationToken cancellationToken = default)

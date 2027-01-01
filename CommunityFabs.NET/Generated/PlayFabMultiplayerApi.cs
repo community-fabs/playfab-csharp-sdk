@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Multiplayer;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabMultiplayerApi : PlayFabAreaApi, IPlayFabMultiplayerA
     public PlayFabMultiplayerApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabMultiplayerJsonContext.Default;
 
     /// <inheritdoc />
     public Task<CancelAllMatchmakingTicketsForPlayerResult> CancelAllMatchmakingTicketsForPlayerAsync(CancelAllMatchmakingTicketsForPlayerRequest? request = null, CancellationToken cancellationToken = default)

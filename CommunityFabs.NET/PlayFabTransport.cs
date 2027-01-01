@@ -256,16 +256,16 @@ internal static class PlayFabTransport
         payload.Length <= 512 ? payload : payload.Substring(0, 512) + "…";
 
     /// <summary>
-    /// The JSON metadata to serialize with, from the caller's resolver if it has one and
-    /// from the generated context otherwise. Neither branch reflects, which is what keeps
-    /// the whole package usable from a trimmed or Native AOT build.
+    /// The JSON metadata to serialize with. The chain behind this resolver was assembled per
+    /// area by <see cref="PlayFabApiClient"/>, so it holds that area's generated metadata, then
+    /// whatever the caller configured, then reflection.
     /// </summary>
     private static JsonTypeInfo ResolveTypeInfo(JsonSerializerOptions options, Type type)
         => options.TypeInfoResolver?.GetTypeInfo(type, options)
-           ?? PlayFabJsonSerializerContext.Default.GetTypeInfo(type)
            ?? throw new InvalidOperationException(
-               $"No JSON metadata for {type.FullName}. Add {nameof(PlayFabJsonSerializerContext)}.Default "
-               + "to the type info resolver chain of the serializer options.");
+               $"No JSON metadata for {type.FullName}, and no resolver answered for it. If this "
+               + "is a type of your own, register it with a source-generated context or a resolver "
+               + "on PlayFabClientOptions.SerializerOptions.");
 
     /// <summary>
     /// PlayFab's error body. Registered on <see cref="PlayFabErrorJsonContext"/>, so it is

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using CommunityFabs.NET.Common;
 
 namespace CommunityFabs.NET;
@@ -36,10 +37,23 @@ public abstract class PlayFabAreaApi
     }
 
     /// <summary>
+    /// The generated metadata for this area's models, which the pipeline puts in front of
+    /// any resolvers the caller configured. The generated areas supply it; an area written
+    /// by hand does not, and falls back to whatever else the chain can offer.
+    /// </summary>
+    /// <remarks>
+    /// A virtual property rather than something the client collects on construction, so that
+    /// the only contexts an application reaches are the ones for the areas it calls. That is
+    /// what makes the per-area split worth having: a context is a class, and a class nothing
+    /// references is a class a linker removes.
+    /// </remarks>
+    protected virtual JsonSerializerContext? JsonContext => null;
+
+    /// <summary>
     /// Runs one call through the pipeline. The generated area classes call this and
     /// nothing else, which is what keeps a generated method down to one expression.
     /// </summary>
     protected Task<TResult> SendAsync<TResult>(PlayFabApiCall call, CancellationToken cancellationToken)
         where TResult : PlayFabResultCommon
-        => Client.SendAreaRequestAsync<TResult>(call, cancellationToken);
+        => Client.SendAreaRequestAsync<TResult>(call, JsonContext, cancellationToken);
 }

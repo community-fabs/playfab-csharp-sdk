@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Localization;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabLocalizationApi : PlayFabAreaApi, IPlayFabLocalizatio
     public PlayFabLocalizationApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabLocalizationJsonContext.Default;
 
     /// <inheritdoc />
     public Task<GetLanguageListResponse> GetLanguageListAsync(GetLanguageListRequest? request = null, CancellationToken cancellationToken = default)

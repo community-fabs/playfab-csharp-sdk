@@ -1,24 +1,25 @@
 namespace CommunityFabs.NET.Generator.Templates.Models;
 
 /// <summary>
-/// One type to register on the source-generated JSON context, and the name its metadata is
-/// reachable under.
+/// One type to register on an area's JSON context, and the name its metadata is reachable
+/// under.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The names matter as much as the list. Where two registered types would want the same
-/// property name, the generator emits metadata for the first and leaves the rest with none
-/// (SYSLIB1031) — and the hole is not a warning at the point of use but a throw while the
-/// model that reaches it is being configured, so a warning-free build is not proof of a
-/// complete context. PlayFab reuses type names across areas, so nothing can be left to the
-/// generator's own naming.
+/// The names matter as much as the list. Where two registrations in one context would want
+/// the same property name, the generator emits metadata for the first and silently leaves
+/// the rest with none (SYSLIB1031) — and the hole is not a warning at the point of use but a
+/// throw while the model that reaches it is being configured, so a clean build is not proof
+/// of a complete context. PlayFab reuses type names across areas, which is why nothing is
+/// left to the generator's own naming, and why the contexts are per area in the first place:
+/// an application that never calls Multiplayer should not have to carry it.
 /// </para>
 /// <para>
-/// That covers the types named in the metadata, but not the ones the models only imply:
+/// The types named in the metadata are not the only ones the models imply.
 /// <c>List&lt;X&gt;</c> for an array property and <c>Nullable&lt;X&gt;</c> for an optional
-/// enum are types too, and their generated names are derived from the element's short name,
-/// which is exactly the name that collides. <see cref="All"/> therefore registers the
-/// wrappers as well, not only the declarations.
+/// enum are types too, and the generator names them after the element's short name — which is
+/// the name that collides. <see cref="ForArea"/> therefore registers the wrappers as well as
+/// the declarations.
 /// </para>
 /// </remarks>
 public record JsonSerializableType
@@ -30,62 +31,72 @@ public record JsonSerializableType
     public required string TypeInfoPropertyName { get; init; }
 
     /// <summary>
-    /// Every type the generated models can put on the wire: each declared type, each
+    /// Every type one area's models can put on the wire: each type the area declares, each
     /// collection a property declares, and each <c>Nullable&lt;T&gt;</c> an optional enum
     /// property implies.
     /// </summary>
-    public static IEnumerable<JsonSerializableType> All(IEnumerable<LegacyApiDocument> documents)
+    public static List<JsonSerializableType> ForArea(LegacyApiDocument document)
     {
-        foreach (var document in documents)
+        var area = document.Name!;
+        var declared = document.Datatypes!;
+        var registration = new Dictionary<string, JsonSerializableType>(StringComparer.Ordinal);
+
+        // A bare type name in a model can only resolve against its own area's namespace, so
+        // that is what it is qualified with. Types outside that namespace are .NET types,
+        // and there is exactly one of each of those anywhere, so they can neither collide nor
+        // be named differently per area: registering them would only add metadata that no
+        // context can be asked about.
+        foreach (var (name, datatype) in declared)
         {
-            var area = document.Name!;
-            var declared = document.Datatypes!;
+            Add($"{ModelNamespace(area)}.{name}");
 
-            // A bare type name in a model only resolves against its own area's namespace, so
-            // that is what it gets qualified with. Anything else is already spelled so that
-            // it resolves anywhere, which keeps System.String out of the qualification and
-            // the list honest about what actually needs it.
-            foreach (var (name, datatype) in declared)
+            foreach (var property in datatype.Properties ?? [])
             {
-                yield return Register(area, Qualify(area, declared, name));
+                var element = Element(property.GetTypeName());
 
-                foreach (var property in datatype.Properties ?? [])
+                if (element is null || !declared.TryGetValue(element, out var elementDatatype))
                 {
-                    var element = Element(property.GetTypeName());
+                    continue;
+                }
 
-                    // Only PlayFab's own types can collide, because only they are declared
-                    // once per area. There is exactly one System.Boolean, so the wrappers the
-                    // generator names after it are already unique, and registering them would
-                    // be worse than pointless: for a well-known type the generator reaches for
-                    // a fixed JsonMetadataServices member and a custom name breaks it.
-                    if (element is null || !declared.TryGetValue(element, out var elementDatatype))
-                    {
-                        continue;
-                    }
+                var qualified = $"{ModelNamespace(area)}.{element}";
 
-                    var qualified = $"CommunityFabs.NET.Common.Models.{area}.{element}";
-                    var collection = property.Collection;
+                if (property.Collection == "array")
+                {
+                    Add($"List<{qualified}>");
+                }
+                else if (property.Collection == "map")
+                {
+                    Add($"Dictionary<string, {qualified}>");
+                }
 
-                    if (collection == "array")
-                    {
-                        yield return Register(area, $"List<{qualified}>");
-                    }
-                    else if (collection == "map")
-                    {
-                        yield return Register(area, $"Dictionary<string, {qualified}>");
-                    }
-
-                    // Optional enums are the value types, so they are the properties the
-                    // compiler writes as Nullable<T>; an optional class or string is only
-                    // annotated, and produces no type that needs registering.
-                    if ((property.Optional ?? false) && (elementDatatype.IsEnum ?? false))
-                    {
-                        yield return Register(area, $"Nullable<{qualified}>");
-                    }
+                // Optional enums are the value types, so they are the properties the compiler
+                // writes as Nullable<T>; an optional class or string is only annotated and
+                // produces no type that needs registering.
+                if ((property.Optional ?? false) && (elementDatatype.IsEnum ?? false))
+                {
+                    Add($"Nullable<{qualified}>");
                 }
             }
         }
+
+        return registration.Values
+            .OrderBy(type => type.TypeName, StringComparer.Ordinal)
+            .ToList();
+
+        // A wrapper reached from several properties is registered once; the name is a
+        // function of the type, so there is nothing to choose between the candidates.
+        void Add(string typeName)
+        {
+            registration.TryAdd(typeName, new JsonSerializableType
+            {
+                TypeName = typeName,
+                TypeInfoPropertyName = $"{area}_{Sanitised(typeName)}",
+            });
+        }
     }
+
+    internal static string ModelNamespace(string area) => $"CommunityFabs.NET.Common.Models.{area}";
 
     /// <summary> The type behind a property declaration, unwrapped from its collection. </summary>
     private static string? Element(string typeName)
@@ -102,18 +113,6 @@ public record JsonSerializableType
 
         return typeName;
     }
-
-    private static string Qualify(string area, Dictionary<string, LegacyDatatype> declared, string typeName)
-        => declared.ContainsKey(typeName)
-            ? $"CommunityFabs.NET.Common.Models.{area}.{typeName}"
-            : typeName;
-
-    private static JsonSerializableType Register(string area, string typeName)
-        => new JsonSerializableType
-        {
-            TypeName = typeName,
-            TypeInfoPropertyName = $"{area}_{Sanitised(typeName)}",
-        };
 
     /// <summary>
     /// Collapses everything that is not an identifier character, because the generated name

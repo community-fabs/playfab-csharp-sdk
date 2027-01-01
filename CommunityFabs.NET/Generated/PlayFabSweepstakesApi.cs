@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Sweepstakes;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabSweepstakesApi : PlayFabAreaApi, IPlayFabSweepstakesA
     public PlayFabSweepstakesApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabSweepstakesJsonContext.Default;
 
     /// <inheritdoc />
     public Task<CreateSweepstakeResponse> CreateSweepstakeAsync(CreateSweepstakeRequest? request = null, CancellationToken cancellationToken = default)

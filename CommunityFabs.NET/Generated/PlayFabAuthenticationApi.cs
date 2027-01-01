@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Authentication;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabAuthenticationApi : PlayFabAreaApi, IPlayFabAuthentic
     public PlayFabAuthenticationApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabAuthenticationJsonContext.Default;
 
     /// <inheritdoc />
     public async Task<AuthenticateCustomIdResult> AuthenticateGameServerWithCustomIdAsync(AuthenticateCustomIdRequest? request = null, CancellationToken cancellationToken = default)

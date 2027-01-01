@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Profiles;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabProfilesApi : PlayFabAreaApi, IPlayFabProfilesApi {
     public PlayFabProfilesApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabProfilesJsonContext.Default;
 
     /// <inheritdoc />
     public Task<GetGlobalPolicyResponse> GetGlobalPolicyAsync(GetGlobalPolicyRequest? request = null, CancellationToken cancellationToken = default)

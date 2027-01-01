@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Progression;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabProgressionApi : PlayFabAreaApi, IPlayFabProgressionA
     public PlayFabProgressionApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabProgressionJsonContext.Default;
 
     /// <inheritdoc />
     public Task<EmptyResponse> CreateLeaderboardDefinitionAsync(CreateLeaderboardDefinitionRequest? request = null, CancellationToken cancellationToken = default)

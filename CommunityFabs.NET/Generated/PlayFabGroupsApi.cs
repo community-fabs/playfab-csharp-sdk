@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Groups;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabGroupsApi : PlayFabAreaApi, IPlayFabGroupsApi {
     public PlayFabGroupsApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabGroupsJsonContext.Default;
 
     /// <inheritdoc />
     public Task<EmptyResponse> AcceptGroupApplicationAsync(AcceptGroupApplicationRequest? request = null, CancellationToken cancellationToken = default)

@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Events;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabEventsApi : PlayFabAreaApi, IPlayFabEventsApi {
     public PlayFabEventsApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabEventsJsonContext.Default;
 
     /// <inheritdoc />
     public Task<CreateTelemetryKeyResponse> CreateTelemetryKeyAsync(CreateTelemetryKeyRequest? request = null, CancellationToken cancellationToken = default)

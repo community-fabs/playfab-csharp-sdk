@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Admin;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabAdminApi : PlayFabAreaApi, IPlayFabAdminApi {
     public PlayFabAdminApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabAdminJsonContext.Default;
 
     /// <inheritdoc />
     public Task<EmptyResponse> AbortTaskInstanceAsync(AbortTaskInstanceRequest? request = null, CancellationToken cancellationToken = default)

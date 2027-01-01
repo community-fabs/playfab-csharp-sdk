@@ -44,6 +44,12 @@ public sealed record PlayFabClientOptions
     /// format uses the same casing as the generated model properties, so the only
     /// deviation from the defaults is case-insensitive reads.
     /// </summary>
+    /// <remarks>
+    /// These settings are copied rather than adopted, so the instance stays the caller's to
+    /// reuse. The area's generated metadata is consulted ahead of any resolvers configured
+    /// here, and reflection is appended after them, so what is set here still binds; only
+    /// the order of the resolvers is decided by the client.
+    /// </remarks>
     public JsonSerializerOptions? SerializerOptions { get; init; }
 
     /// <summary>

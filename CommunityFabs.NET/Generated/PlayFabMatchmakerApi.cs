@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Matchmaker;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabMatchmakerApi : PlayFabAreaApi, IPlayFabMatchmakerApi
     public PlayFabMatchmakerApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabMatchmakerJsonContext.Default;
 
     /// <inheritdoc />
     public Task<AuthUserResponse> AuthUserAsync(AuthUserRequest? request = null, CancellationToken cancellationToken = default)

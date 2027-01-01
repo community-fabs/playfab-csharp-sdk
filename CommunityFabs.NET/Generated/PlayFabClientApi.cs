@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Client;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabClientApi : PlayFabAreaApi, IPlayFabClientApi {
     public PlayFabClientApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabClientJsonContext.Default;
 
     /// <inheritdoc />
     public Task<AcceptTradeResponse> AcceptTradeAsync(AcceptTradeRequest? request = null, CancellationToken cancellationToken = default)

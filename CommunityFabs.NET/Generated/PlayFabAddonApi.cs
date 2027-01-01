@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Addon;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabAddonApi : PlayFabAreaApi, IPlayFabAddonApi {
     public PlayFabAddonApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabAddonJsonContext.Default;
 
     /// <inheritdoc />
     public Task<ConfigurePSNEventStreamsResponse> ConfigurePSNEventStreamsAsync(ConfigurePSNEventStreamsRequest? request = null, CancellationToken cancellationToken = default)

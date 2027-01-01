@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.State;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabStateApi : PlayFabAreaApi, IPlayFabStateApi {
     public PlayFabStateApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabStateJsonContext.Default;
 
     /// <inheritdoc />
     public Task<CreateLinkResponse> CreateLinkForStateAsync(CreateLinkRequest? request = null, CancellationToken cancellationToken = default)

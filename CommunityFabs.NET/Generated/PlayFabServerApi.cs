@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Server;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabServerApi : PlayFabAreaApi, IPlayFabServerApi {
     public PlayFabServerApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabServerJsonContext.Default;
 
     /// <inheritdoc />
     public Task<ModifyCharacterVirtualCurrencyResult> AddCharacterVirtualCurrencyAsync(AddCharacterVirtualCurrencyRequest? request = null, CancellationToken cancellationToken = default)

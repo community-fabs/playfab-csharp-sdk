@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.Economy;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabEconomyApi : PlayFabAreaApi, IPlayFabEconomyApi {
     public PlayFabEconomyApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabEconomyJsonContext.Default;
 
     /// <inheritdoc />
     public Task<AddInventoryItemsResponse> AddInventoryItemsAsync(AddInventoryItemsRequest? request = null, CancellationToken cancellationToken = default)

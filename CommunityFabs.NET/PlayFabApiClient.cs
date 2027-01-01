@@ -1,4 +1,5 @@
 using System.Text;
+using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -25,27 +26,74 @@ namespace CommunityFabs.NET;
 /// </example>
 public sealed class PlayFabApiClient
 {
-    private static readonly JsonSerializerOptions DefaultSerializerOptions = CreateDefaultSerializerOptions();
+    private static readonly JsonSerializerOptions DefaultSerializerOptions = new JsonSerializerOptions
+    {
+        // PlayFab sends the same casing the models declare, so this only forgives a response
+        // that does not; request bodies are unaffected. Resolvers are per area and are added
+        // in SerializerOptionsFor, so an area nothing calls stays unreferenced.
+        PropertyNameCaseInsensitive = true,
+    };
 
     /// <summary>
-    /// Generated metadata first, reflection last. PlayFab sends the same casing the models
-    /// declare, so the case-insensitivity only forgives a response that does not, and
-    /// request bodies are unaffected.
+    /// The fallback of last resort. A handful of PlayFab members are typed <c>object</c> and
+    /// carry values no source generator can have seen, so this is the only metadata that
+    /// still has to be read off a type at runtime; every PlayFab model itself is answered
+    /// from generated metadata before the chain reaches here.
     /// </summary>
     /// <remarks>
-    /// The reflection resolver is last rather than absent because a handful of PlayFab
-    /// members are typed <c>object</c> and carry values no source generator can have seen.
-    /// Under trimming those members are the only ones that lose their metadata, and the
-    /// failure names them; a caller who would rather not link the reflection resolver at
-    /// all passes their own options with the generated context alone.
+    /// The suppression sits on a method rather than on the field that holds the result, even
+    /// though that reads oddly: a field initializer is compiled into the static constructor,
+    /// and the trimmer reports the call against that constructor, where an attribute on the
+    /// field does not reach it.
     /// </remarks>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Reached only for types the generated context does not cover, which is the same reflection the package used before source generation.")]
-    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "As above: the generated context answers every PlayFab model, so this is not on the path an AOT build takes for them.")]
-    private static JsonSerializerOptions CreateDefaultSerializerOptions() => new JsonSerializerOptions
+    private static readonly IJsonTypeInfoResolver ReflectionResolver = CreateReflectionResolver();
+
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Reached only for the members typed object, which is what the package did before source generation existed.")]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "As above: no PlayFab model needs this resolver.")]
+    private static DefaultJsonTypeInfoResolver CreateReflectionResolver() => new DefaultJsonTypeInfoResolver();
+
+    private readonly ConcurrentDictionary<JsonSerializerContext, JsonSerializerOptions> _serializerOptions =
+        new ConcurrentDictionary<JsonSerializerContext, JsonSerializerOptions>();
+
+    private readonly JsonSerializerOptions _serializerOptionsWithoutContext;
+
+    /// <summary>
+    /// The options to serialize with for one area: the caller's, with that area's generated
+    /// metadata placed in front of whatever resolvers they brought.
+    /// </summary>
+    /// <remarks>
+    /// A copy rather than the caller's own instance, which may already be frozen by use
+    /// elsewhere and is theirs to configure. The area's context goes first so that the only
+    /// contexts an application reaches are the ones for the areas it calls, which is what
+    /// lets a linker remove the rest; a caller who registered their own types is still
+    /// consulted, and reflection stays last.
+    /// </remarks>
+    private JsonSerializerOptions SerializerOptionsFor(JsonSerializerContext? context)
+        => context is null
+            ? _serializerOptionsWithoutContext
+            : _serializerOptions.GetOrAdd(context, CreateSerializerOptions);
+
+    private JsonSerializerOptions CreateSerializerOptions(JsonSerializerContext? context)
     {
-        PropertyNameCaseInsensitive = true,
-        TypeInfoResolverChain = { PlayFabJsonSerializerContext.Default, new DefaultJsonTypeInfoResolver() },
-    };
+        var effective = new JsonSerializerOptions(SerializerOptions);
+        var requested = effective.TypeInfoResolverChain.ToArray();
+
+        effective.TypeInfoResolverChain.Clear();
+
+        if (context is not null)
+        {
+            effective.TypeInfoResolverChain.Add(context);
+        }
+
+        foreach (var resolver in requested)
+        {
+            effective.TypeInfoResolverChain.Add(resolver);
+        }
+
+        effective.TypeInfoResolverChain.Add(ReflectionResolver);
+
+        return effective;
+    }
 
     private readonly object _gate = new object();
     private readonly List<IPlayFabMiddleware> _middleware = new List<IPlayFabMiddleware>();
@@ -70,6 +118,10 @@ public sealed class PlayFabApiClient
         _httpClient = httpClient ?? new HttpClient();
         AuthContext = options.AuthContext ?? new PlayFabAuthContext();
         SerializerOptions = options.SerializerOptions ?? DefaultSerializerOptions;
+
+        // An area written by hand brings no metadata of its own. Building that variant once
+        // here keeps the dictionary above to keys it can hold and this off every lock.
+        _serializerOptionsWithoutContext = CreateSerializerOptions(null);
     }
 
     /// <summary> The options this client was created with. </summary>
@@ -159,6 +211,7 @@ public sealed class PlayFabApiClient
 
     internal async Task<TResult> SendAreaRequestAsync<TResult>(
         PlayFabApiCall call,
+        JsonSerializerContext? jsonContext,
         CancellationToken cancellationToken)
         where TResult : PlayFabResultCommon
     {
@@ -167,7 +220,7 @@ public sealed class PlayFabApiClient
             Options,
             ResolveAuthContext(call.Request),
             typeof(TResult),
-            SerializerOptions);
+            SerializerOptionsFor(jsonContext));
 
         var response = await Pipeline(context, cancellationToken).ConfigureAwait(false);
 

@@ -1,5 +1,6 @@
 using CommunityFabs.NET.Common.Models.CloudScript;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace CommunityFabs.NET;
 
@@ -10,6 +11,8 @@ public sealed class PlayFabCloudScriptApi : PlayFabAreaApi, IPlayFabCloudScriptA
     public PlayFabCloudScriptApi() {
         Client = null!;
     }
+
+    protected override JsonSerializerContext? JsonContext => PlayFabCloudScriptJsonContext.Default;
 
     /// <inheritdoc />
     public Task<ExecuteCloudScriptResult> ExecuteEntityCloudScriptAsync(ExecuteEntityCloudScriptRequest? request = null, CancellationToken cancellationToken = default)
