@@ -31,6 +31,9 @@ This repo contains the code for the following public packages (available via NuG
 - The SDK generator itself was rewritten using Razor views (.cshtml) for templating
 - Models are compatible with `System.Text.Json` serialization, and use no attributes, so
   any serializer works
+- The client package is trim and Native AOT compatible: area clients are created without
+  reflection, and JSON metadata is generated for every model rather than read off them at
+  runtime
 - .NET 8 Isolated Workers are supported
 
 ## 4. Development

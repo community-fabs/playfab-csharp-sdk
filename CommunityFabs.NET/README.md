@@ -27,7 +27,37 @@ The legacy leg carries `System.Text.Json` and its shims
 `Microsoft.NETCore.Platforms`). A `net8.0` consumer binds the other asset and
 inherits none of that.
 
-## 3. Usage
+## 3. Trimming and Native AOT
+
+The `net8.0` asset is trim and Native AOT compatible. Neither half of the design leaves the
+linker guessing:
+
+- An area is created through a `new()` constraint rather than by looking up a constructor,
+  so the constructor is referenced like any other call.
+- Request bodies and result models are serialised from generated metadata in
+  `PlayFabJsonSerializerContext`, which the build registers for every PlayFab model — the
+  845 methods' request and result types, and the collections and nullable enums they
+  contain.
+
+The generated context is first in the default resolver chain, with the reflection resolver
+last, so ordinary callers change nothing and pay nothing. The reflection resolver is there
+for one reason: a handful of PlayFab members are typed `object` and carry values no
+source generator can have seen, `RunCloudScriptRequest.Params` being the notable one. Those
+members are the only ones whose metadata cannot be generated ahead of time.
+
+Passing your own `JsonSerializerOptions` hands you the resolver chain, so add
+`PlayFabJsonSerializerContext.Default` to it. Without it the models fall back to reflection,
+which is precisely what an AOT build cannot always do.
+
+Because the metadata is one flat registry, an application that calls a single area still
+ships the metadata for every model: the client assembly is around 10 MB with it and around
+0.3 MB without. Splitting the registry per area is the lever on that number, but it needs
+the resolver chain built per area too, or every context stays reachable and nothing trims.
+
+Unity's IL2CPP is a different toolchain and is not covered by the same claim, though it
+benefits from both points above for the same reason.
+
+## 4. Usage
 
 ```csharp
 using CommunityFabs.NET;
@@ -99,7 +129,7 @@ catch (PlayFabApiException e)
 the difference can still test for it. A call that needs a credential the client does
 not hold throws the authentication one before the request goes out.
 
-## 4. Credentials
+## 5. Credentials
 
 `PlayFabAuthContext` holds the session ticket and entity token. Every area built from
 one `PlayFabApiClient` shares it, so logging in through any of them is visible to all
@@ -123,7 +153,7 @@ which the next call that needs one throws `PlayFabAuthenticationException`.
 A request that already carries an `AuthenticationContext` overrides the client's
 credentials for that one call.
 
-## 5. Middleware
+## 6. Middleware
 
 A middleware stage wraps a call with PlayFab's own vocabulary: the error code, the
 credential, the deserialized result. For raw-HTTP interception there is already
@@ -198,7 +228,7 @@ The built-in stages that attach the credential and the `X-PlayFabSDK` header sit
 concurrent login refreshed. Headers the built-ins add are visible on
 `context.Headers` after you await `next`, so a logging stage can still report them.
 
-## 6. Bringing your own HTTP client
+## 7. Bringing your own HTTP client
 
 ```csharp
 var client = new PlayFabApiClient(options).WithHttpClient(myPollyClient);
@@ -212,7 +242,7 @@ The client is never disposed here, because it was not created here. That is also
 `PlayFabApiClient` is not `IDisposable`: disposing an `HttpClient` mid-call is the
 classic way to lose a socket.
 
-## 7. Areas
+## 8. Areas
 
 All 19 areas are generated into `Generated/`, 845 methods between them. Each has a
 matching `IPlayFab{Area}Api` interface under `Generated/Interfaces/`, and the classes
@@ -233,12 +263,12 @@ Two behaviours worth knowing about the generated code:
 
 `ValidateEntityToken` uses the entity token the area's client holds, and nothing else.
 
-## 8. Acknowledgements
+## 9. Acknowledgements
 
 - The PlayFab team
 - The [CommunityFabs](https://github.com/community-fabs) team
 
-## 9. Copyright and Licensing Information:
+## 10. Copyright and Licensing Information:
 
 Apache License --
 Version 2.0, January 2004
