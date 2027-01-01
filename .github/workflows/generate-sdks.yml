@@ -46,9 +46,15 @@ jobs:
             echo "changes=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # The config and the folder it declares have to be created together. NuGet treats a missing
+      # local source as a hard NU1301 rather than an empty feed, and only reports it when a restore
+      # actually has to download something, so a warm package cache hides the problem entirely: the
+      # step below passes on a developer machine and on some runner images, then fails the moment a
+      # package has to be fetched. Packing creates the folder, but too late for its own restore.
       - name: 🧾 Create local nuget.config
         if: steps.check_changes.outputs.changes == 'true'
         run: |
+          mkdir -p nupkgs
           echo '<?xml version="1.0" encoding="utf-8"?>
           <configuration>
             <packageSources>
