@@ -7,6 +7,10 @@ on:
         type: boolean
         default: false
         description: "Publish Functions package"
+      publish_sdk_pkg:
+        type: boolean
+        default: false
+        description: "Publish the CommunityFabs.NET client SDK"
       package_source:
         type: string
         default: "https://api.nuget.org/v3/index.json"
@@ -52,6 +56,16 @@ jobs:
           dotnet restore ./CommunityFabs.NET.Instance/CommunityFabs.NET.Instance.csproj --configfile nuget.config
           dotnet pack ./CommunityFabs.NET.Instance/CommunityFabs.NET.Instance.csproj -c Release -o ./nupkgs
 
+      # Packed into its own folder because the bare ID makes "CommunityFabs.NET.*"
+      # match the Common and Instance files too, and re-pushing those would fail on a
+      # version that was published moments earlier in the same run.
+      - name: 📦 Pack CommunityFabs.NET
+        if: ${{ github.event.inputs.publish_sdk_pkg == 'true' }}
+        run: |
+          mkdir -p ./nupkgs/sdk
+          dotnet restore ./CommunityFabs.NET/CommunityFabs.NET.csproj --configfile nuget.config
+          dotnet pack ./CommunityFabs.NET/CommunityFabs.NET.csproj -c Release -o ./nupkgs/sdk
+
       - name: 📦 Pack CommunityFabs.NET.Functions
         if: ${{ github.event.inputs.publish_functions_pkg == 'true' }}
         run: |
@@ -68,6 +82,11 @@ jobs:
         run: |
           dotnet nuget push ./nupkgs/CommunityFabs.NET.Common.*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source ${{ github.event.inputs.package_source }}
           dotnet nuget push ./nupkgs/CommunityFabs.NET.Instance.*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source ${{ github.event.inputs.package_source }}
+
+      - name: 🎉 Publish CommunityFabs.NET
+        if: ${{ github.event.inputs.publish_sdk_pkg == 'true' }}
+        run: |
+          dotnet nuget push ./nupkgs/sdk/*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source ${{ github.event.inputs.package_source }}
 
       - name: 🎉 Publish Functions
         if: ${{ github.event.inputs.publish_functions_pkg == 'true' }}

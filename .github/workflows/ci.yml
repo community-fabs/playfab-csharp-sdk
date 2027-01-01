@@ -26,7 +26,7 @@ jobs:
       # workflow builds a local nupkgs feed first. Debug resolves it through
       # ProjectReference, so a compile check stays independent of whether
       # $(SdkVersion) has been published yet.
-      - name: 🏗 Build CommunityFabs.NET.Common, Instance and Functions
+      - name: 🏗 Build the shipped packages
         run: dotnet build CommunityFabs.NET.sln -c Debug
 
       # Not in the shipped solution, so nothing else compiles it. Without this the
