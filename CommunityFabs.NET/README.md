@@ -227,6 +227,10 @@ The built-in stages that attach the credential and the `X-PlayFabSDK` header sit
 concurrent login refreshed. Headers the built-ins add are visible on
 `context.Headers` after you await `next`, so a logging stage can still report them.
 
+More shapes for a stage (retrying with the delay PlayFab asked for, request timing,
+reading the typed result, or short-circuiting a call without sending it) are in the
+[middleware docs](https://community-fabs.github.io/sdks/dotnet/middleware).
+
 ## 7. Bringing your own HTTP client
 
 ```csharp

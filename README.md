@@ -26,8 +26,9 @@ This repo contains the code for the following public packages (available via NuG
   different settings and nothing can change them mid-flight
 - Calls return their result type directly, or throw `PlayFabApiException` carrying the
   PlayFab error code, the HTTP status, and the request id
-- Middleware wraps every call with PlayFab's own vocabulary, which is how logging, retries,
-  and extra headers get added; the transport itself is replaceable
+- [Middleware](https://community-fabs.github.io/sdks/dotnet/middleware)
+  wraps every call with PlayFab's own vocabulary, which is how logging, retries, and
+  extra headers get added; the transport itself is replaceable
 - The SDK generator itself was rewritten using Razor views (.cshtml) for templating
 - Models are compatible with `System.Text.Json` serialization, and use no attributes, so
   any serializer works
