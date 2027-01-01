@@ -15,7 +15,8 @@ on:
         required: false
 
 env:
-  COMMIT_REASON: ${{ github.event.inputs.commit_reason && format('({0})', github.event.inputs.commit_reason) || '' }}
+  # Leading space so the subject reads correctly whether or not a reason was given.
+  COMMIT_REASON: ${{ github.event.inputs.commit_reason && format(' ({0})', github.event.inputs.commit_reason) || '' }}
   LEGACY_OFFSET: ${{ github.event.inputs.legacy_offset }}
 
 jobs:
@@ -91,5 +92,9 @@ jobs:
           git config user.name "GitHub Actions Bot"
           git config user.email "action@github.com"
           git add .
-          git commit -m "chore: generate SDKs ${COMMIT_REASON}"
+          # The skip marker has to be in the tip commit's message. This workflow makes one commit,
+          # so it is, and it has to be in the subject rather than the body to be honoured reliably.
+          # Generated code is not going unvalidated: this workflow already packs every package in
+          # Release and runs the tests before it commits.
+          git commit -m "chore: generate SDKs${COMMIT_REASON} [skip ci]"
           git push origin HEAD
