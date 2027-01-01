@@ -83,7 +83,7 @@ internal static class PlayFabTransport
 
             if (!response.IsSuccessStatusCode)
             {
-                throw BuildError(response, payload, requestId, context.Call.Path);
+                throw BuildError(context, response, payload, requestId);
             }
 
             // PlayFab answers a killed request with a bare 200 and no body, which the
@@ -103,6 +103,26 @@ internal static class PlayFabTransport
         }
     }
 
+    /// <summary>
+    /// Reads the envelope's <c>data</c> member ignoring casing. PlayFab sends the envelope
+    /// in lower case, but JsonElement's own lookup is ordinal-only and the framing keys
+    /// should not be stricter than the model fields inside them.
+    /// </summary>
+    private static bool TryGetData(JsonElement root, out JsonElement data)
+    {
+        foreach (var property in root.EnumerateObject())
+        {
+            if (property.NameEquals("data") || property.Name.Equals("data", StringComparison.OrdinalIgnoreCase))
+            {
+                data = property.Value;
+                return true;
+            }
+        }
+
+        data = default;
+        return false;
+    }
+
     private static PlayFabResponse ReadSuccess(
         PlayFabRequestContext context,
         HttpResponseMessage response,
@@ -111,7 +131,7 @@ internal static class PlayFabTransport
     {
         using var document = JsonDocument.Parse(payload);
 
-        if (!document.RootElement.TryGetProperty("data", out var data) || data.ValueKind == JsonValueKind.Null)
+        if (!TryGetData(document.RootElement, out var data) || data.ValueKind == JsonValueKind.Null)
         {
             throw new PlayFabApiException(
                 PlayFabErrorCode.JsonParseError,
@@ -128,11 +148,12 @@ internal static class PlayFabTransport
     }
 
     private static PlayFabApiException BuildError(
+        PlayFabRequestContext context,
         HttpResponseMessage response,
         string payload,
-        string? requestId,
-        string apiPath)
+        string? requestId)
     {
+        var apiPath = context.Call.Path;
         var status = (int)response.StatusCode;
         var reason = response.ReasonPhrase;
 
@@ -150,7 +171,7 @@ internal static class PlayFabTransport
         ErrorPayload? error;
         try
         {
-            error = JsonSerializer.Deserialize<ErrorPayload>(payload);
+            error = JsonSerializer.Deserialize<ErrorPayload>(payload, context.SerializerOptions);
         }
         catch (JsonException e)
         {
@@ -166,14 +187,34 @@ internal static class PlayFabTransport
         }
 
         return new PlayFabApiException(
-            error?.ErrorCode is { } code ? (PlayFabErrorCode)code : PlayFabErrorCode.Unknown,
+            ErrorCode(error),
             ErrorMessage(error, reason),
-            error?.Code is { } businessCode && businessCode != 0 ? businessCode : status,
+            // The HTTP status stays the HTTP status. PlayFab repeats its error code in the
+            // body as "code", which the older SDK stored as HttpCode; conflating the two
+            // makes every error code above 500 look like a server failure worth retrying.
+            status,
             reason,
             requestId,
             error?.ErrorDetails,
             error?.RetryAfterSeconds,
             apiPath);
+    }
+
+    private static PlayFabErrorCode ErrorCode(ErrorPayload? error)
+    {
+        if (error?.ErrorCode is { } code)
+        {
+            return (PlayFabErrorCode)code;
+        }
+
+        // A body with "code" but no "errorCode" is PlayFab's own error code when the status
+        // is not a plain HTTP code; otherwise it is the HTTP status and says nothing new.
+        if (error?.Code is { } bodyCode && (bodyCode < 100 || bodyCode > 599))
+        {
+            return (PlayFabErrorCode)bodyCode;
+        }
+
+        return PlayFabErrorCode.Unknown;
     }
 
     /// <summary>
