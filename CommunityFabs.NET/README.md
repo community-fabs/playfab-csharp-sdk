@@ -5,20 +5,14 @@
 The PlayFab client API for .NET. One object holds your configuration, area APIs come
 off it, and a call returns its result or throws.
 
-It is written against the same generated models as
-[`CommunityFabs.NET.Instance`](https://www.nuget.org/packages/CommunityFabs.NET.Instance),
-so the request and response types are identical between the two packages. The
-differences are the parts that were chosen rather than inherited:
-
-| | `Instance` | this package |
-| --- | --- | --- |
-| Configuration | `PlayFabSettings.staticSettings`, process-global and mutable | `PlayFabClientOptions`, immutable and per-client |
-| Failure | every call returns `PlayFabResult<T>` and the caller branches | throws `PlayFabApiException` |
-| Cross-cutting work | none available | middleware that sees PlayFab concepts |
-| Frameworks | `net8.0` | `netstandard2.0` and `net8.0` |
-
-`Instance` stays supported and the two can be installed together. This package is
-additive; it is not a rename.
+- Configuration lives in an immutable `PlayFabClientOptions` owned by one client, so two
+  titles in one process can have different settings and no code anywhere can change them
+  mid-flight.
+- A failed call leaves by exception. `PlayFabApiException` carries the PlayFab error
+  code, the HTTP status, and the request id.
+- Logging, retries, and extra headers go in middleware that sees PlayFab concepts rather
+  than raw HTTP.
+- It targets `netstandard2.0` and `net8.0`.
 
 > ⚠️ These classes are auto-generated using the same resources the PlayFab team uses, but are not officially endorsed or supported by them in any way, shape, or form.
 
@@ -42,18 +36,21 @@ var client = new PlayFabApiClient(new PlayFabClientOptions
 {
     TitleId = "ABCDEF",
     DeveloperSecretKey = "secret",
-    // GetLanguageList is an entity call, so it needs a token. Until the Authentication
-    // area is generated, supply one from your title server.
-    AuthContext = new PlayFabAuthContext(entityToken: "AAE2ABCD..."),
 });
 ```
 
 There is no `Build()` step. The `With*` methods configure the client you already
 constructed, and the pipeline is assembled when the first call needs it.
 
-Then call an area:
+An area API is built from the client, and holds nothing but a reference back to it:
 
 ```csharp
+// GetLanguageList is an entity call. GetEntityToken authenticates with the developer
+// secret key and writes the token it receives onto the client, so every area built from
+// that client can use it.
+var authentication = client.BuildClient<PlayFabAuthenticationApi>();
+await authentication.GetEntityTokenAsync();
+
 var localization = client.BuildClient<PlayFabLocalizationApi>();
 var languages = await localization.GetLanguageListAsync();
 
@@ -65,6 +62,10 @@ if (languages.LanguageList != null)
     }
 }
 ```
+
+Constructing the area directly — `new PlayFabLocalizationApi(client)` — is the same
+thing, and is the form to use when trimming or IL2CPP strips the constructor that
+`BuildClient<TClient>()` looks for by reflection.
 
 A method returns its result type directly. There is no wrapper to unwrap and no
 `Error` field to check, because a failed call leaves by exception:
@@ -90,9 +91,34 @@ catch (PlayFabApiException e)
 
 `PlayFabAuthenticationException` and `PlayFabTransportException` both derive from
 `PlayFabApiException`, so one `catch` covers everything while code that cares about
-the difference can still test for it.
+the difference can still test for it. A call that needs a credential the client does
+not hold throws the authentication one before the request goes out.
 
-## 4. Middleware
+## 4. Credentials
+
+`PlayFabAuthContext` holds the session ticket and entity token. Every area built from
+one `PlayFabApiClient` shares it, so logging in through any of them is visible to all
+of them.
+
+```csharp
+var client = new PlayFabApiClient(new PlayFabClientOptions
+{
+    TitleId = "ABCDEF",
+    AuthContext = new PlayFabAuthContext(entityToken: "AAE2ABCD..."),
+});
+```
+
+Pass an existing context in the options to have two clients share credentials.
+
+The five credentials are stored as one immutable snapshot behind a single field, so a
+reader never sees a new entity token next to an old entity id. Calls that establish
+credentials write them back themselves; `ForgetCredentials()` drops them all, after
+which the next call that needs one throws `PlayFabAuthenticationException`.
+
+A request that already carries an `AuthenticationContext` overrides the client's
+credentials for that one call.
+
+## 5. Middleware
 
 A middleware stage wraps a call with PlayFab's own vocabulary: the error code, the
 credential, the deserialized result. For raw-HTTP interception there is already
@@ -125,9 +151,8 @@ public sealed class LoggingMiddleware : IPlayFabMiddleware
 }
 ```
 
-Register them on the client. Stages are onion-ordered, outermost first, the same way
-round as the middleware in the [CommunityFabs JavaScript
-SDK](https://community-fabs.github.io/sdks/js/middleware):
+Register them on the client. Stages are onion-ordered, outermost first, so the first
+one you add is the first one a call enters and the last one it leaves:
 
 ```csharp
 var client = new PlayFabApiClient(options)
@@ -137,8 +162,7 @@ var client = new PlayFabApiClient(options)
 
 ### Headers
 
-`context.Headers` is the only place headers come from, which is what replaces the
-`extraHeaders` dictionary that every `Instance` method signature carried:
+`context.Headers` is the only place headers come from:
 
 ```csharp
 public sealed class HeaderMiddleware(string name, string value) : IPlayFabMiddleware
@@ -160,8 +184,8 @@ To attach a header to some calls rather than every call, branch on
 transport does. Per-call metadata that PlayFab itself understands already has a
 first-class home: most request models carry `CustomTags`.
 
-`WithMiddleware<T>()` constructs with a parameterless constructor, so it only fits
-stateless stages. Anything configurable takes an instance — a retry stage has to
+`WithMiddleware<TMiddleware>()` constructs with a parameterless constructor, so it only
+fits stateless stages. Anything configurable takes an instance — a retry stage has to
 carry its retry count with it.
 
 The built-in stages that attach the credential and the `X-PlayFabSDK` header sit
@@ -169,32 +193,14 @@ The built-in stages that attach the credential and the `X-PlayFabSDK` header sit
 concurrent login refreshed. Headers the built-ins add are visible on
 `context.Headers` after you await `next`, so a logging stage can still report them.
 
-## 5. Credentials
-
-`PlayFabAuthContext` holds the session ticket and entity token. Every area built from
-one `PlayFabApiClient` shares it, so logging in through any of them is visible to all
-of them.
-
-```csharp
-var client = new PlayFabApiClient(new PlayFabClientOptions
-{
-    TitleId = "ABCDEF",
-    AuthContext = new PlayFabAuthContext(entityToken: "AAE2ABCD..."),
-});
-```
-
-The five credentials are stored as one immutable snapshot behind a single field, so
-a reader never sees a new entity token next to an old entity id — which the older
-`PlayFabAuthenticationContext`, with five independent setters, does allow.
-
 ## 6. Bringing your own HTTP client
 
 ```csharp
 var client = new PlayFabApiClient(options).WithHttpClient(myPollyClient);
 ```
 
-This is how Polly policies, proxies, or platform-specific handlers get in. On .NET
-Framework it is also how a caller substitutes a `WinHttpHandler` for HTTP/2 and
+This is how Polly policies, proxies, or platform-specific handlers get in. On
+`netstandard2.0` it is also how a caller substitutes a `WinHttpHandler` for HTTP/2 and
 modern TLS.
 
 The client is never disposed here, because it was not created here. That is also why
@@ -203,28 +209,24 @@ classic way to lose a socket.
 
 ## 7. Areas
 
-All 19 areas are generated into `Generated/`, matching `Instance` method for method:
-845 of them. Each has a matching `IPlayFab@(Area)Api` interface under
-`Generated/Interfaces/`, and the classes inherit their documentation from it, so every
-method carries PlayFab's own summary, example, and docs link.
+All 19 areas are generated into `Generated/`, 845 methods between them. Each has a
+matching `IPlayFab{Area}Api` interface under `Generated/Interfaces/`, and the classes
+inherit their documentation from it, so every method carries PlayFab's own summary,
+example, and docs link.
 
-The interfaces here are **not** the `IPlayFab@(Area)Api` interfaces in
-`CommunityFabs.NET.Common`. Those return `PlayFabResult<T>` and take an `extraHeaders`
-dictionary, which are the two things this package moved away from, so the names overlap
+These interfaces are **not** the identically named ones in
+`CommunityFabs.NET.Common`. Those return a result wrapper and take an extra-headers
+dictionary, which are the two things this API moves away from, so the names overlap
 without either implementing the other.
 
-Two deliberate differences from `Instance`'s generated code:
+Two behaviours worth knowing about the generated code:
 
 - Login and register requests declare `TitleId` as a `required` member, so it has to be
-  set on the request even though it is also in the options. `Instance` fills it in from
-  settings, but a required member must be initialised at construction anyway, so that
-  fill-in could never have done anything.
+  set on the request even though the options carry it too.
 - A login response's `EntityToken` is nullable, and the generated write-back uses null
-  conditionals. `Instance` dereferences it directly, which throws when PlayFab omits it.
+  conditionals, so a response that omits it does not throw.
 
-`ValidateEntityToken` uses the area's entity token. `Instance` falls back to the
-process-wide `PlayFabSettings.staticPlayer` there, which this package has no equivalent
-of by design.
+`ValidateEntityToken` uses the entity token the area's client holds, and nothing else.
 
 ## 8. Acknowledgements
 
