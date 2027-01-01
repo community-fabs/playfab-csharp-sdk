@@ -29,6 +29,13 @@ jobs:
       - name: 🏗 Build the shipped packages
         run: dotnet build CommunityFabs.NET.sln -c Debug
 
+      # The test project is in the shipped solution, so the build above already
+      # compiled it; this runs it. Debug for the same reason as above: the tests
+      # reference CommunityFabs.NET, whose Release build wants a published
+      # CommunityFabs.NET.Common on a feed.
+      - name: 🧪 Test CommunityFabs.NET
+        run: dotnet test CommunityFabs.NET.Tests/CommunityFabs.NET.Tests.csproj -c Debug
+
       # Not in the shipped solution, so nothing else compiles it. Without this the
       # tool only gets built when someone dispatches a regeneration, which is how a
       # broken templates project stayed invisible for as long as it did.
