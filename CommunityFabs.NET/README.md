@@ -266,12 +266,29 @@ Two behaviours worth knowing about the generated code:
 
 `ValidateEntityToken` uses the entity token the area's client holds, and nothing else.
 
-## 9. Acknowledgements
+## 9. Versioning
+
+The package is versioned on its own schedule, so the number describes this client rather than a
+PlayFab release: `2.0.0` is the first release of this API, and a patch digit means a change to
+the client. Ingesting a change to PlayFab's API definitions bumps the patch by itself, so an
+upstream change is a release without anyone having to pick a number.
+
+The PlayFab revision a build implements travels as build metadata
+(`2.0.0+playfab-1.233.261204`), so any release can be traced back to the definitions behind it.
+That is metadata rather than part of the package version because NuGet disregards build metadata
+when comparing versions, and a version a feed cannot tell apart from its predecessor is a version
+that cannot be pushed.
+
+Requests report the PlayFab revision in `X-PlayFabSDK` rather than the client's own version,
+because the revision is what the requests speak. The other packages on this feed carry PlayFab's
+number, as they always have.
+
+## 10. Acknowledgements
 
 - The PlayFab team
 - The [CommunityFabs](https://github.com/community-fabs) team
 
-## 10. Copyright and Licensing Information:
+## 11. Copyright and Licensing Information:
 
 Apache License --
 Version 2.0, January 2004

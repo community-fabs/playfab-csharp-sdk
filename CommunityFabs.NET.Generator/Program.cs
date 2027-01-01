@@ -57,14 +57,22 @@ foreach (var apiDoc in apiData)
 var errorsFilePath = Path.Combine(commonGeneratedPath, "PlayFabErrors.cs");
 await Utils.RenderToFile(errorsFilePath, "/Views/PlayFabErrors.cshtml", apiData.First());
 
+// The props file is about to be overwritten, and it is also where the client's version record
+// lives, so it has to be read before anything is rendered.
+var buildPropsFilePath = Path.Combine(arguments.OutputDirectory, "Directory.Build.props");
+var (recordedVersion, recordedRevision) = ClientVersion.Read(buildPropsFilePath);
+var revision = ClientVersion.ApiRevision(ApiDetails.RawDocuments);
+Console.WriteLine("Upstream API revision {0}", revision);
+
 var sdkConstants = new SdkConstants()
 {
     BuildIdentifier = "custom_community-playfab-csharp-sdk",
     SdkVersion = sdkNotes.SdkVersion!["csharp"],
-    BuildOffset = arguments.BuildOffset
+    BuildOffset = arguments.BuildOffset,
+    ClientVersion = ClientVersion.Next(recordedVersion, recordedRevision, revision, arguments.BuildOffset),
+    ApiRevision = revision
 };
 var constantsFilePath = Path.Combine(commonGeneratedPath, "Constants.cs");
 await Utils.RenderToFile(constantsFilePath, "/Views/Constants.cshtml", sdkConstants);
 
-var buildPropsFilePath = Path.Combine(arguments.OutputDirectory, "Directory.Build.props");
 await Utils.RenderToFile(buildPropsFilePath, "/Views/Directory.Build.props.cshtml", sdkConstants);

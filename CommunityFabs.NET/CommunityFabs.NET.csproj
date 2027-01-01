@@ -16,6 +16,13 @@
 	<PackageLicenseFile>LICENSE</PackageLicenseFile>
 	<Description>Unofficial PlayFab client SDK for .NET: immutable options, middleware, typed results. Not supported or endorsed by PlayFab.</Description>
 	<GenerateDocumentationFile>True</GenerateDocumentationFile>
+
+	<!-- The client is versioned on its own schedule, not PlayFab's. $(ClientSdkVersion) comes
+	     from Directory.Build.props, where the generator bumps the patch digit whenever the
+	     upstream API definitions change. The PlayFab revision it implements rides along as
+	     build metadata, so any release can be traced back to the docs behind it. -->
+	<PackageVersion>$(ClientSdkVersion)</PackageVersion>
+	<InformationalVersion>$(ClientSdkVersion)+playfab-$(SdkVersion)</InformationalVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">

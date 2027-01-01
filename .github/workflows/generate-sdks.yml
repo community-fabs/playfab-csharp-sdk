@@ -11,7 +11,7 @@ on:
         default: false
         description: "Dry run (Do not commit)"
       build_offset:
-        description: "Number to add to the version number"
+        description: "Number to add to the version numbers, to force a re-release"
         required: false
 
 env:

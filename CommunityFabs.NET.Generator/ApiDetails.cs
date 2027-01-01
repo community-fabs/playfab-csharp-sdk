@@ -1,4 +1,5 @@
 ﻿using CommunityFabs.NET.Generator.Templates.Models;
+using System.Collections.Concurrent;
 using System.Text.Json;
 
 namespace CommunityFabs.NET.Generator;
@@ -11,11 +12,22 @@ static class ApiDetails
         PropertyNameCaseInsensitive = true
     };
 
+    /// <summary>
+    /// Every document this run fetched, keyed by the path it came from. Read by
+    /// <see cref="ClientVersion.ApiRevision"/> to fingerprint what was consumed.
+    /// </summary>
+    static readonly ConcurrentDictionary<string, string> Fetched = new();
+
+    public static IReadOnlyDictionary<string, string> RawDocuments => Fetched;
+
     private static async Task<T> FetchResource<T>(string path) where T : class
     {
         var url = $"{RESOURCE_PREFIX}/{path}";
         using var httpClient = new HttpClient();
-        var json = await httpClient.GetStringAsync(url);
+        // Newlines are normalised so that a difference in line endings cannot be mistaken for
+        // PlayFab having changed the API.
+        var json = (await httpClient.GetStringAsync(url)).Replace("\r\n", "\n");
+        Fetched[path] = json;
         var toc = JsonSerializer.Deserialize<T>(json, SerializerOptions);
         if (toc == null)
         {

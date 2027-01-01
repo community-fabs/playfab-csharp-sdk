@@ -2,8 +2,17 @@
 @model SdkConstants;
 <Project>
     <PropertyGroup>
-        <!-- PlayFab SDK version -->
+        <!-- PlayFab SDK version, offset for forced releases. The packages that have always
+             carried PlayFab's number (Common, Instance, Functions) keep using it. -->
         <SdkVersion>@Model.PublishVersion</SdkVersion>
+
+        <!-- CommunityFabs.NET's own version. The patch digit moves on its own when the
+             upstream API definitions change. -->
+        <ClientSdkVersion>@Model.ClientVersion</ClientSdkVersion>
+
+        <!-- Generator state, not a setting: the fingerprint ClientSdkVersion was last bumped
+             against. Do not edit by hand. -->
+        <PlayFabApiRevision>@Model.ApiRevision</PlayFabApiRevision>
 
         <!-- Common project properties -->
         <AssemblyVersion>1.0.0.0</AssemblyVersion>
