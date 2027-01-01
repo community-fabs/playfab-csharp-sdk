@@ -1,12 +1,17 @@
 ﻿@using CommunityFabs.NET.Generator.Templates.Models;
 @model LegacyApiDocument;
 using CommunityFabs.NET.Common.Models.@Model.Name;
-namespace CommunityFabs.NET.Static;
 
-// TODO - finish this
-public class @($"IPlayFab{Model.Name}Api") {
+namespace CommunityFabs.NET;
+
+/// <inheritdoc />
+public sealed class PlayFab@(Model.Name)Api : PlayFabAreaApi, IPlayFab@(Model.Name)Api {
+
+    public PlayFab@(Model.Name)Api(PlayFabApiClient client) : base(client) {
+    }
+
 @foreach (var apiCall in Model.Calls!)
 {
-    @Html.Raw($"    public Task<{apiCall.Result}> {apiCall.Name}Async({apiCall.Request} request);\r\n")
+    @(await Html.PartialAsync("ApiMethod", apiCall))
 }
 }

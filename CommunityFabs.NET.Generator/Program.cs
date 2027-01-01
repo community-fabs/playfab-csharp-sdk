@@ -5,14 +5,17 @@ var arguments = CommandArguments.Parse(args);
 
 var commonOutPath = Path.Combine(arguments.OutputDirectory, "CommunityFabs.NET.Common");
 var instanceOutPath = Path.Combine(arguments.OutputDirectory, "CommunityFabs.NET.Instance");
+var sdkOutPath = Path.Combine(arguments.OutputDirectory, "CommunityFabs.NET");
 
 // Everything the generator owns lives under Generated/, so the wipe can stay
 // blanket without any risk of reaching hand-authored files.
 var commonGeneratedPath = Path.Combine(commonOutPath, "Generated");
 var instanceGeneratedPath = Path.Combine(instanceOutPath, "Generated");
+var sdkGeneratedPath = Path.Combine(sdkOutPath, "Generated");
 
 Utils.RecursiveDelete(commonGeneratedPath, "*.cs");
 Utils.RecursiveDelete(instanceGeneratedPath, "*.cs");
+Utils.RecursiveDelete(sdkGeneratedPath, "*.cs");
 
 var toc = await ApiDetails.GetTableOfContents();
 var sdkNotesRef = toc.Documents!.Where(docRef => docRef.Format?.Equals("SdkManualNotes") ?? false).Single();
@@ -37,6 +40,12 @@ foreach (var apiDoc in apiData)
 
     var instanceFilePath = Path.Combine(instanceGeneratedPath, $"PlayFab{apiDoc.Name}InstanceApi.cs");
     await Utils.RenderToFile(instanceFilePath, "/Views/InstanceApi.cshtml", apiDoc);
+
+    var sdkInterfaceFilePath = Path.Combine(sdkGeneratedPath, "Interfaces", $"IPlayFab{apiDoc.Name}Api.cs");
+    await Utils.RenderToFile(sdkInterfaceFilePath, "/Views/ApiInterface.cshtml", apiDoc);
+
+    var sdkApiFilePath = Path.Combine(sdkGeneratedPath, $"PlayFab{apiDoc.Name}Api.cs");
+    await Utils.RenderToFile(sdkApiFilePath, "/Views/Api.cshtml", apiDoc);
 }
 
 var errorsFilePath = Path.Combine(commonGeneratedPath, "PlayFabErrors.cs");

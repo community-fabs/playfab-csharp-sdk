@@ -1,0 +1,18 @@
+@using CommunityFabs.NET.Generator.Templates.Models;
+@model LegacyApiDocument;
+using CommunityFabs.NET.Common.Models.@Model.Name;
+
+namespace CommunityFabs.NET;
+
+/// <summary>
+/// The @Model.Name area of the PlayFab API. Implementations come from
+/// <see cref="PlayFabApiClient.BuildClient{TClient}"/>, or from constructing
+/// <c>PlayFab@(Model.Name)Api</c> directly.
+/// </summary>
+public interface IPlayFab@(Model.Name)Api {
+@foreach (var apiCall in Model.Calls!)
+{
+    @Html.Raw(apiCall.GetSummary("    /// ", Model.Name!))
+    @Html.Raw($"    Task<{apiCall.Result}> {apiCall.Name}Async({apiCall.Request}? request = null, CancellationToken cancellationToken = default);\n")
+}
+}

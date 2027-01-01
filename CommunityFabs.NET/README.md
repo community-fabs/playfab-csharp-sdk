@@ -201,15 +201,30 @@ The client is never disposed here, because it was not created here. That is also
 `PlayFabApiClient` is not `IDisposable`: disposing an `HttpClient` mid-call is the
 classic way to lose a socket.
 
-## 7. Status
+## 7. Areas
 
-Area classes are named `PlayFab{Area}Api` and live in `Generated/`. Only
-`Localization` is there so far; the rest arrive as the templates land, and asking for
-an area that is missing is a compile error, not a runtime surprise.
+All 19 areas are generated into `Generated/`, matching `Instance` method for method:
+845 of them. Each has a matching `IPlayFab@(Area)Api` interface under
+`Generated/Interfaces/`, and the classes inherit their documentation from it, so every
+method carries PlayFab's own summary, example, and docs link.
 
-The matching `IPlayFab{Area}Api` interface in `CommunityFabs.NET.Common` shares the
-name but not the shape: it returns `PlayFabResult<T>`, which is what this package
-exists to move away from, so the area classes do not implement it.
+The interfaces here are **not** the `IPlayFab@(Area)Api` interfaces in
+`CommunityFabs.NET.Common`. Those return `PlayFabResult<T>` and take an `extraHeaders`
+dictionary, which are the two things this package moved away from, so the names overlap
+without either implementing the other.
+
+Two deliberate differences from `Instance`'s generated code:
+
+- Login and register requests declare `TitleId` as a `required` member, so it has to be
+  set on the request even though it is also in the options. `Instance` fills it in from
+  settings, but a required member must be initialised at construction anyway, so that
+  fill-in could never have done anything.
+- A login response's `EntityToken` is nullable, and the generated write-back uses null
+  conditionals. `Instance` dereferences it directly, which throws when PlayFab omits it.
+
+`ValidateEntityToken` uses the area's entity token. `Instance` falls back to the
+process-wide `PlayFabSettings.staticPlayer` there, which this package has no equivalent
+of by design.
 
 ## 8. Acknowledgements
 

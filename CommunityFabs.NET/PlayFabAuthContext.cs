@@ -85,6 +85,20 @@ public sealed class PlayFabAuthContext
             new Snapshot(clientSessionTicket, entityToken, playFabId, entityId, entityType));
 
     /// <summary>
+    /// Swaps the entity credentials while leaving the client session ticket and player id
+    /// alone. This is what <c>GetEntityToken</c> means: it adds an entity identity to an
+    /// existing login rather than replacing it, so a full write would silently drop the
+    /// ticket that made the call possible.
+    /// </summary>
+    internal void AdoptEntityToken(string? entityToken, string? entityId, string? entityType)
+        => Volatile.Write(ref _snapshot, Read() with
+        {
+            EntityToken = entityToken,
+            EntityId = entityId,
+            EntityType = entityType,
+        });
+
+    /// <summary>
     /// Adopts the credentials a per-request context already carries. The older SDK lets
     /// any request override the client's context by setting
     /// <see cref="PlayFabRequestCommon.AuthenticationContext"/>; honouring that keeps

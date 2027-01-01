@@ -1,0 +1,39 @@
+@using CommunityFabs.NET.Generator.Templates.Models;
+@model LegacyApiCall;
+@{
+    // Which credential the call needs. GetEntityToken is the bootstrap call, so it
+    // accepts whatever is available and the pipeline decides the precedence.
+    var authType = Model.Url == "/Authentication/GetEntityToken"
+        ? "Any"
+        : Model.Auth switch
+        {
+            "EntityToken" => "EntityToken",
+            "SessionTicket" => "ClientSessionTicket",
+            "SecretKey" => "DeveloperSecretKey",
+            _ => "None",
+        };
+
+    var call = $"new PlayFabApiCall(\"{Model.Url}\", PlayFabAuthType.{authType}, request)";
+    var declaration = $"    /// <inheritdoc />\n    public {{0}}Task<{Model.Result}> {Model.Name}Async({Model.Request}? request = null, CancellationToken cancellationToken = default)";
+
+    // A handful of calls hand credentials back. Adopting them here is what lets any area
+    // built from the same client use the new identity immediately. The token fields are
+    // all nullable in the models, hence the null-conditionals: the older generated code
+    // dereferences EntityToken directly.
+    var adopt = Model.Result switch
+    {
+        "LoginResult" or "RegisterPlayFabUserResult" =>
+            "Client.AuthContext.Replace(result.SessionTicket, result.EntityToken?.EntityToken, result.PlayFabId, result.EntityToken?.Entity?.Id, result.EntityToken?.Entity?.Type);",
+        "GetEntityTokenResponse" =>
+            "Client.AuthContext.AdoptEntityToken(result.EntityToken, result.Entity?.Id, result.Entity?.Type);",
+        "AuthenticateCustomIdResult" =>
+            "Client.AuthContext.AdoptEntityToken(result.EntityToken?.EntityToken, result.EntityToken?.Entity?.Id, result.EntityToken?.Entity?.Type);",
+        _ => null,
+    };
+
+    var method = adopt is null
+        ? string.Format(declaration, "") + $"\n        => SendAsync<{Model.Result}>({call}, cancellationToken);\n"
+        : string.Format(declaration, "async ")
+          + $"\n    {{\n        var result = await SendAsync<{Model.Result}>({call}, cancellationToken).ConfigureAwait(false);\n\n        {adopt}\n\n        return result;\n    }}\n";
+}
+@Html.Raw(method)
